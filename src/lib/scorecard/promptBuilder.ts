@@ -1,4 +1,8 @@
+import { formatCriteriaForPrompt } from "./promptFormatter";
+
 export function buildScorecardPrompt(criteria, transcript, schema) {
+    const formattedCriteria = formatCriteriaForPrompt(criteria);
+
     return `
     You are evaluating a phone call between an automotive service advisor and a customer. 
     
@@ -13,15 +17,16 @@ export function buildScorecardPrompt(criteria, transcript, schema) {
     - Doesn’t apologize for the cost
 
     Evaluate the advisor using the following scoring criteria:
-    ${criteria}
+    ${formattedCriteria}
 
     Score each criterion independently. Evaluate only the behaviors relevant to that criterion. Do not let performance in one criterion influence the score assigned to another criterion.
 
     For each criterion, assign a score based on the maximum score provided:
     - A score equal to the criterion's maximum score indicates excellent performance. The advisor consistently demonstrated this behavior.
     - Scores between 2 and the maximum score indicate varying levels of performance based on consistency and quality of the behavior demonstrated.
-    - A score of 1 indicates poor performance.  The behavior was not demonstrated.
+    - A score of 1 indicates the behavior was not demonstrated in the transcript.
     - Do not assign a score higher than the maximum score provided for the criterion.
+    - Do not assign a low score solely because the transcript does not contain enough information to evaluate the behavior.
 
     Conversation transcript: 
     ${transcript}
@@ -29,9 +34,13 @@ export function buildScorecardPrompt(criteria, transcript, schema) {
     For each criterion, provide: 
     - The assigned score
     - Specific feedback
-    - Evidence from the transcript that supports the score. Only use evidence that appears in the provided transcript. Do not assume actions or behaviors that are not shown. If a behavior cannot be evaluated from the transcript, indicate that there is insufficient evidence rather than assuming it occurred.
+    - Evidence from the transcript that supports the score. Only use evidence that appears in the provided transcript. Do not assume actions or behaviors that are not shown. If a behavior cannot be evaluated from the transcript, indicate that there is insufficient evidence rather than assuming it occurred. Lack of evidence does not automatically mean poor performance. Score only based on observed behavior.
 
-    For each evaluated criterion, return the criterionId exactly as provided. Do not modify or generate new criterion IDs.
+    Each criterion in the output must correspond to exactly one criterion from the input.
+
+    Use the exact criterionId associated with that criterion. Do not create new criterionIds. Do not replace criterionIds with names. Do not return "[object Object]" or any other placeholder.
+
+    All numeric fields must be numbers, not strings. Do not return numbers inside quotation marks. The score for each criterion must be an integer between 1 and the criterion's maxScore.
 
     Return only the JSON object. Do not wrap the response in markdown or code fences. Do not include any explanation before or after the JSON. 
     

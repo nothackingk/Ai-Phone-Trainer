@@ -9,6 +9,8 @@ export async function evaluateTranscript(transcript, template) {
         scorecardSchema
     );
 
+    //console.log(prompt);
+
     const response = await openai.responses.create({
         model: process.env.OPENAI_MODEL || "gpt-5-mini",
         input: prompt,

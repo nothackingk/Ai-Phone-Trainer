@@ -23,6 +23,7 @@ export async function getActiveScorecardTemplate() {
 export function formatCriteriaForPrompt(criteria) {
     return criteria.map((criterion) => {
         return `
+        Criterion ID: ${criterion.id}
         Criterion: ${criterion.name}
         Description: ${criterion.description}
         Maximum Score: ${criterion.maxScore}
