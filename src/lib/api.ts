@@ -1,0 +1,172 @@
+// central place for all api calls and shared types
+// shapes match the Prisma schema and API routes
+
+export interface User {
+    id: string;
+    name: string;
+    email: string;
+    role: "ADVISOR" | "MANAGER" | "ADMIN";
+  }
+  
+  export interface Scenario {
+    id: string;
+    title: string;
+    type: string;
+    personaId: string;
+    vehicle?: string | null;
+    concern?: string | null;
+    difficulty?: string | null;
+    isActive: boolean;
+  }
+  
+  export interface Persona {
+    id: string;
+    name: string;
+    description: string;
+    openingLine?: string;
+    primarySkills?: string | null;
+    isActive: boolean;
+    scenarios?: Scenario[];
+  }
+  
+  export interface ScorecardCriterion {
+    id: string;
+    templateId: string;
+    name: string;
+    description: string;
+    maxScore: number;
+    sortOrder: number;
+    isActive: boolean;
+  }
+  
+  export interface ScorecardTemplate {
+    id: string;
+    name: string;
+    description?: string | null;
+    isActive: boolean;
+    criteria?: ScorecardCriterion[];
+  }
+  
+  export interface ScorecardResult {
+    id: string;
+    sessionId: string;
+    templateId: string;
+    totalScore: number;
+    maxScore: number;
+    summary?: string | null;
+    actionPlan?: string | null;
+    createdAt: string;
+    criterionResults?: CriterionResult[];
+    template?: ScorecardTemplate;
+  }
+  
+  export interface CriterionResult {
+    id: string;
+    criterionId: string;
+    score: number;
+    feedback: string;
+    evidence?: string | null;
+    criterion?: ScorecardCriterion;
+  }
+  
+  export interface Session {
+    id: string;
+    userId: string;
+    personaId: string;
+    scenarioId: string;
+    channel: "BROWSER" | "TWILIO";
+    status: "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
+    startedAt: string;
+    endedAt?: string | null;
+    user?: User;
+    persona?: Persona;
+    scenario?: Scenario;
+    scorecardResult?: ScorecardResult | null;
+  }
+  
+  export interface Turn {
+    id: string;
+    sessionId: string;
+    speaker: "ADVISOR" | "AI_CUSTOMER" | "SYSTEM";
+    text: string;
+    sequence: number;
+    createdAt: string;
+  }
+  
+  async function request<T>(url: string, options?: RequestInit): Promise<T> {
+    const res = await fetch(url, {
+      headers: { "Content-Type": "application/json" },
+      ...options,
+    });
+    if (!res.ok) {
+      throw new Error(`Request failed: ${res.status} ${url}`);
+    }
+    return (await res.json()) as T;
+  }
+  
+  export function getUsers() {
+    return request<User[]>("/api/users");
+  }
+  
+  export function getPersonas() {
+    return request<Persona[]>("/api/personas");
+  }
+  
+  export function getScorecardTemplate() {
+    return request<ScorecardTemplate>("/api/scorecard-template");
+  }
+  
+  export function getSessions() {
+    return request<Session[]>("/api/sessions");
+  }
+  
+  export function getSession(sessionId: string) {
+    return request<Session>(`/api/sessions/${sessionId}`);
+  }
+  
+  export function createSession(body: {
+    userId: string;
+    personaId: string;
+    scenarioId: string;
+    channel?: "BROWSER" | "TWILIO";
+  }) {
+    return request<Session>("/api/sessions", {
+      method: "POST",
+      body: JSON.stringify(body),
+    });
+  }
+  
+  export function getTurns(sessionId: string) {
+    return request<Turn[]>(`/api/sessions/${sessionId}/turns`);
+  }
+  
+  export function createTurn(sessionId: string, body: { speaker: string; text: string }) {
+    return request<Turn>(`/api/sessions/${sessionId}/turns`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    });
+  }
+  
+  export function getScorecard(sessionId: string) {
+    return request<ScorecardResult>(`/api/sessions/${sessionId}/scorecard`);
+  }
+  
+  export function endSession(sessionId: string) {
+    return request<Session>(`/api/sessions/${sessionId}`, {
+      method: "PATCH",
+      body: JSON.stringify({ status: "COMPLETED" }),
+    });
+  }
+  
+  export function sessionDate(session: Session): string {
+    return session.startedAt ? new Date(session.startedAt).toLocaleString() : "";
+  }
+  
+  export function sessionTime(session: Session): number {
+    return session.startedAt ? new Date(session.startedAt).getTime() : 0;
+  }
+  
+  export function personaName(session: Session): string {
+    return session.persona?.name ?? "Training Call";
+  }
+  
