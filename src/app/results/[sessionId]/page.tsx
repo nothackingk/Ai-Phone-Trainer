@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import NavBar from "@/components/NavBar";
@@ -16,28 +16,51 @@ export default function ResultsPage() {
   const [loading, setLoading] = useState(true);
   const [pending, setPending] = useState(false);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setPending(false);
-    try {
-      const data = await getScorecard(sessionId);
-      setScorecard(data);
-    } catch {
-      setPending(true);
-    } finally {
-      setLoading(false);
-    }
-  }, [sessionId]);
-
   useEffect(() => {
     const user = getCurrentUser();
     if (!user) {
       router.push("/");
       return;
     }
-    load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sessionId]);
+
+    let cancelled = false;
+
+    getScorecard(sessionId)
+      .then((data) => {
+        if (cancelled) return;
+        setScorecard(data);
+        setPending(false);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setScorecard(null);
+        setPending(true);
+      })
+      .finally(() => {
+        if (cancelled) return;
+        setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [router, sessionId]);
+
+  const handleCheckAgain = async () => {
+    setLoading(true);
+    setPending(false);
+
+    try {
+      const data = await getScorecard(sessionId);
+      setScorecard(data);
+      setPending(false);
+    } catch {
+      setScorecard(null);
+      setPending(true);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-slate-100">
@@ -55,7 +78,7 @@ export default function ResultsPage() {
             </p>
             <div className="flex justify-center gap-3">
               <button
-                onClick={load}
+                onClick={handleCheckAgain}
                 className="bg-amber-500 hover:bg-amber-600 text-white text-sm font-medium px-4 py-2 rounded"
               >
                 Check Again
@@ -93,6 +116,7 @@ export default function ResultsPage() {
                 {(scorecard.criterionResults ?? []).map((cr) => {
                   const max = cr.criterion?.maxScore ?? 5;
                   const pct = max ? (cr.score / max) * 100 : 0;
+
                   return (
                     <div key={cr.id}>
                       <div className="flex justify-between text-sm mb-1">
