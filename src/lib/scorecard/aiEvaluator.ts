@@ -2,7 +2,18 @@ import { openai } from "../openai/openaiService";
 import { buildScorecardPrompt } from "./promptBuilder";
 import { scorecardSchema } from "./scorecardSchema";
 
-export async function evaluateTranscript(transcript, template) {
+type ScorecardCriterionForPrompt = {
+    id: string;
+    name: string;
+    description: string | null;
+    maxScore: number;
+};
+
+type ScorecardTemplateForPrompt = {
+    criteria: ScorecardCriterionForPrompt[];
+};
+
+export async function evaluateTranscript(transcript: string, template: ScorecardTemplateForPrompt) {
     const prompt = buildScorecardPrompt(
         template.criteria,
         transcript,

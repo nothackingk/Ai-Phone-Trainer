@@ -1,4 +1,11 @@
-export function formatCriteriaForPrompt(criteria) {
+type ScorecardCriterionForPrompt = {
+    id: string;
+    name: string;
+    description: string | null;
+    maxScore: number;
+};
+
+export function formatCriteriaForPrompt(criteria: ScorecardCriterionForPrompt[]) {
     if (!criteria || criteria.length == 0) {
         throw new Error("No scoring criteria provided");
     }

@@ -1,6 +1,6 @@
 export async function saveScorecardResult(
     sessionId: string, 
-    scorecard
+    scorecard: unknown
 ) {
     const response = await fetch(
         `http://localhost:3000/api/sessions/${sessionId}/scorecard`,

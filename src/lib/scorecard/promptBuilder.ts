@@ -1,6 +1,17 @@
 import { formatCriteriaForPrompt } from "./promptFormatter";
 
-export function buildScorecardPrompt(criteria, transcript, schema) {
+type ScorecardCriterionForPrompt = {
+    id: string;
+    name: string;
+    description: string | null;
+    maxScore: number;
+};
+
+export function buildScorecardPrompt(
+    criteria: ScorecardCriterionForPrompt[],
+    transcript: string,
+    schema: string
+) {
     const formattedCriteria = formatCriteriaForPrompt(criteria);
 
     return `
@@ -13,8 +24,8 @@ export function buildScorecardPrompt(criteria, transcript, schema) {
     - Explains why the service is needed
     - Explains the consequences of delaying
     - Presents value before price
-    - Ties recommendations back to the customer’s concerns
-    - Doesn’t apologize for the cost
+    - Ties recommendations back to the customerâ€™s concerns
+    - Doesnâ€™t apologize for the cost
 
     Evaluate the advisor using the following scoring criteria:
     ${formattedCriteria}
