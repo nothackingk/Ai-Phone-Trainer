@@ -150,6 +150,15 @@ export interface User {
   export function getScorecard(sessionId: string) {
     return request<ScorecardResult>(`/api/sessions/${sessionId}/scorecard`);
   }
+
+  export function evaluateScorecard(sessionId: string) {
+    return request<ScorecardResult>(
+      `/api/sessions/${sessionId}/scorecard/evaluate`,
+      {
+        method: "POST",
+      }
+    );
+  }
   
   export function endSession(sessionId: string) {
     return request<Session>(`/api/sessions/${sessionId}`, {
