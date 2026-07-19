@@ -4,7 +4,11 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import NavBar from "@/components/NavBar";
-import { getScorecard, type ScorecardResult } from "@/lib/api";
+import {
+  evaluateScorecard,
+  getScorecard,
+  type ScorecardResult,
+} from "@/lib/api";
 import { getCurrentUser } from "@/lib/currentUser";
 
 export default function ResultsPage() {
@@ -25,21 +29,32 @@ export default function ResultsPage() {
 
     let cancelled = false;
 
-    getScorecard(sessionId)
-      .then((data) => {
+    async function loadScorecard() {
+      try {
+        const existingScorecard = await getScorecard(sessionId);
+
         if (cancelled) return;
-        setScorecard(data);
+        setScorecard(existingScorecard);
         setPending(false);
-      })
-      .catch(() => {
-        if (cancelled) return;
-        setScorecard(null);
-        setPending(true);
-      })
-      .finally(() => {
+      } catch {
+        try {
+          const evaluatedScorecard = await evaluateScorecard(sessionId);
+
+          if (cancelled) return;
+          setScorecard(evaluatedScorecard);
+          setPending(false);
+        } catch {
+          if (cancelled) return;
+          setScorecard(null);
+          setPending(true);
+        }
+      } finally {
         if (cancelled) return;
         setLoading(false);
-      });
+      }
+    }
+
+    loadScorecard();
 
     return () => {
       cancelled = true;
@@ -51,7 +66,7 @@ export default function ResultsPage() {
     setPending(false);
 
     try {
-      const data = await getScorecard(sessionId);
+      const data = await evaluateScorecard(sessionId);
       setScorecard(data);
       setPending(false);
     } catch {
@@ -68,7 +83,7 @@ export default function ResultsPage() {
       <main className="max-w-3xl mx-auto p-6">
         <h1 className="text-2xl font-bold text-slate-900 mb-6">Call Results</h1>
 
-        {loading && <p className="text-sm text-slate-500">Loading scorecard...</p>}
+        {loading && <p className="text-sm text-slate-500">Scoring call...</p>}
 
         {!loading && pending && (
           <div className="bg-white rounded-lg shadow p-6 text-center">
