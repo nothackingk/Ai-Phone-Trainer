@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import NavBar from "@/components/NavBar";
-import { getTurns, createTurn, endSession, type Turn } from "@/lib/api";
+import { getTurns, createAiReply, endSession, type Turn } from "@/lib/api";
 import { getCurrentUser } from "@/lib/currentUser";
 
 export default function CallPage() {
@@ -50,11 +50,15 @@ export default function CallPage() {
   async function send() {
     const text = input.trim();
     if (!text || sending) return;
+  
     setSending(true);
     setError("");
+  
     try {
-      await createTurn(sessionId, { speaker: "ADVISOR", text });
       setInput("");
+  
+      await createAiReply(sessionId, text);
+  
       const data = await getTurns(sessionId);
       setTurns(data);
     } catch {

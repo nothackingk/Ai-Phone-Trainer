@@ -103,6 +103,13 @@ export interface User {
     }
     return (await res.json()) as T;
   }
+
+  export function createAiReply(sessionId: string, advisorMessage: string) {
+    return request<{ reply: string }>(`/api/sessions/${sessionId}/reply`, {
+      method: "POST",
+      body: JSON.stringify({ advisorMessage }),
+    });
+  }
   
   export function getUsers() {
     return request<User[]>("/api/users");
