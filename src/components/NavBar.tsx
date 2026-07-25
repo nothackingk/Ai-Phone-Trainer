@@ -78,6 +78,11 @@ export default function NavBar() {
         <Link href="/history" className="text-sm hover:text-amber-300">
           History
         </Link>
+        {(user?.role === "MANAGER" || user?.role === "ADMIN") && (
+        <Link href="/admin/results" className="text-sm hover:text-amber-300">
+        Admin Results
+        </Link>
+        )}
       </div>
 
       {user && (
