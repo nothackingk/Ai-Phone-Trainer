@@ -131,6 +131,12 @@ export interface User {
     return request<Session[]>("/api/admin/results");
   }
 
+  export function getAdminAdvisorResults(userId: string) {
+    return request<{ advisor: User; sessions: Session[] }>(
+      `/api/admin/advisors/${userId}/results`
+    );
+  }
+
   export function getSession(sessionId: string) {
     return request<Session>(`/api/sessions/${sessionId}`);
   }
