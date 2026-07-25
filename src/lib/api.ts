@@ -127,6 +127,10 @@ export interface User {
     return request<Session[]>("/api/sessions");
   }
   
+  export function getAdminResults() {
+    return request<Session[]>("/api/admin/results");
+  }
+
   export function getSession(sessionId: string) {
     return request<Session>(`/api/sessions/${sessionId}`);
   }
