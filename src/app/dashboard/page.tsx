@@ -106,10 +106,10 @@ export default function DashboardPage() {
       <NavBar />
       <main className="max-w-5xl mx-auto p-6">
         <div className="flex items-center justify-between mb-6">
-          <h1 className="text-2xl font-bold text-slate-900">Dashboard</h1>
+          <h1 className="text-2xl font-bold text-[#3b3a39]">Dashboard</h1>
           <Link
             href="/train"
-            className="bg-amber-500 hover:bg-amber-600 text-white font-medium px-4 py-2 rounded"
+            className="bg-[#002f6b] hover:bg-[#003d8a] text-white font-medium px-4 py-2 rounded transition-colors"
           >
             Start Training Call
           </Link>
@@ -139,7 +139,7 @@ export default function DashboardPage() {
             </div>
 
             <section className="bg-white rounded-lg shadow p-6 mb-6">
-              <h2 className="font-semibold text-slate-800 mb-4">Breakdown by Criterion</h2>
+              <h2 className="font-semibold text-[#3b3a39] mb-4">Breakdown by Criterion</h2>
               {Object.keys(criterionTotals).length === 0 && (
                 <p className="text-sm text-slate-500">
                   No scored calls yet. Complete a training call to see your breakdown.
@@ -151,11 +151,11 @@ export default function DashboardPage() {
                   return (
                     <div key={key}>
                       <div className="flex justify-between text-sm mb-1">
-                        <span className="text-slate-700">{c.name}</span>
+                        <span className="text-[#3b3a39]">{c.name}</span>
                         <span className="text-slate-500">{pct.toFixed(0)}%</span>
                       </div>
                       <div className="h-2 bg-slate-200 rounded">
-                        <div className="h-2 bg-amber-500 rounded" style={{ width: `${pct}%` }} />
+                        <div className="h-2 bg-[#5c7bb1] rounded" style={{ width: `${pct}%` }} />
                       </div>
                     </div>
                   );
@@ -165,12 +165,13 @@ export default function DashboardPage() {
 
             <section className="bg-white rounded-lg shadow p-6 mb-6">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="font-semibold text-slate-800">Leaderboard</h2>
+                <h2 className="font-semibold text-[#3b3a39]">Leaderboard</h2>
                 <label className="flex items-center gap-2 text-sm text-slate-600 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={showLeaderboard}
                     onChange={(e) => setShowLeaderboard(e.target.checked)}
+                    className="accent-[#002f6b]"
                   />
                   Show leaderboard
                 </label>
@@ -180,7 +181,7 @@ export default function DashboardPage() {
                   <ol className="space-y-2">
                     {leaders.map((l, i) => (
                       <li key={l.name} className="flex justify-between text-sm">
-                        <span className="text-slate-700">
+                        <span className="text-[#3b3a39]">
                           {i + 1}. {l.name}
                         </span>
                         <span className="text-slate-500">
@@ -198,7 +199,7 @@ export default function DashboardPage() {
             </section>
 
             <section className="bg-white rounded-lg shadow p-6">
-              <h2 className="font-semibold text-slate-800 mb-4">Recent Calls</h2>
+              <h2 className="font-semibold text-[#3b3a39] mb-4">Recent Calls</h2>
               {mySessions.length === 0 && (
                 <p className="text-sm text-slate-500">No training calls yet.</p>
               )}
@@ -206,12 +207,12 @@ export default function DashboardPage() {
                 {[...mySessions].reverse().slice(0, 10).map((s) => (
                   <li key={s.id} className="py-3 flex items-center justify-between">
                     <div>
-                      <p className="text-sm font-medium text-slate-800">{personaName(s)}</p>
+                      <p className="text-sm font-medium text-[#3b3a39]">{personaName(s)}</p>
                       <p className="text-xs text-slate-400">{sessionDate(s)}</p>
                     </div>
                     <div className="flex items-center gap-4">
                       {s.scorecardResult ? (
-                        <span className="text-sm font-semibold text-slate-700">
+                        <span className="text-sm font-semibold text-[#3b3a39]">
                           {s.scorecardResult.totalScore}/{s.scorecardResult.maxScore}
                         </span>
                       ) : (
@@ -219,7 +220,7 @@ export default function DashboardPage() {
                       )}
                       <Link
                         href={`/results/${s.id}`}
-                        className="text-sm text-amber-600 hover:underline"
+                        className="text-sm text-[#002f6b] hover:underline font-medium"
                       >
                         View
                       </Link>
@@ -242,9 +243,9 @@ function percent(result: { totalScore: number; maxScore: number }): number {
 
 function StatCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="bg-white rounded-lg shadow p-5">
+    <div className="bg-white rounded-lg shadow p-5 border-t-4 border-[#002f6b]">
       <p className="text-xs uppercase tracking-wide text-slate-400 mb-1">{label}</p>
-      <p className="text-xl font-bold text-slate-900">{value}</p>
+      <p className="text-xl font-bold text-[#3b3a39]">{value}</p>
     </div>
   );
 }
