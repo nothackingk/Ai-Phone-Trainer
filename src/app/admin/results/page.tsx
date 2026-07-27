@@ -44,27 +44,23 @@ function matchesTimeFilter(session: Session, filter: TimeFilter) {
   if (filter === "YESTERDAY") {
     const yesterday = new Date(today);
     yesterday.setDate(yesterday.getDate() - 1);
-
     return startedAt >= yesterday && startedAt < today;
   }
 
   if (filter === "LAST_7_DAYS") {
     const sevenDaysAgo = new Date(now);
     sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-
     return startedAt >= sevenDaysAgo;
   }
 
   if (filter === "LAST_30_DAYS") {
     const thirtyDaysAgo = new Date(now);
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-
     return startedAt >= thirtyDaysAgo;
   }
 
   if (filter === "YTD") {
     const startOfYear = new Date(now.getFullYear(), 0, 1);
-
     return startedAt >= startOfYear;
   }
 
@@ -197,22 +193,17 @@ export default function AdminResultsPage() {
 
       <main className="max-w-6xl mx-auto p-6">
         <div className="mb-6">
-          <p className="text-xs uppercase tracking-wide text-slate-400 mb-1">
-            Admin
-          </p>
-          <h1 className="text-2xl font-bold text-slate-900">
-            Training Results
-          </h1>
+          <p className="text-xs uppercase tracking-wide text-slate-400 mb-1">Admin</p>
+          <h1 className="text-2xl font-bold text-[#3b3a39]">Training Results</h1>
           <p className="text-sm text-slate-500 mt-2">
             Manager view for reviewing advisor training sessions, scorecards, and
             action-plan feedback.
           </p>
         </div>
 
+        {/* Time filter */}
         <div className="bg-white rounded-lg shadow p-4 mb-6">
-          <p className="text-sm font-semibold text-slate-800 mb-3">
-            Time Segment
-          </p>
+          <p className="text-sm font-semibold text-[#3b3a39] mb-3">Time Segment</p>
           <div className="flex flex-wrap gap-2">
             {timeFilters.map((filter) => (
               <button
@@ -221,7 +212,7 @@ export default function AdminResultsPage() {
                 onClick={() => setSelectedFilter(filter.value)}
                 className={
                   selectedFilter === filter.value
-                    ? "rounded-full bg-amber-500 px-4 py-2 text-sm font-medium text-white"
+                    ? "rounded-full bg-[#002f6b] px-4 py-2 text-sm font-medium text-white"
                     : "rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
                 }
               >
@@ -231,52 +222,31 @@ export default function AdminResultsPage() {
           </div>
         </div>
 
+        {/* Stat cards */}
         <div className="grid gap-4 md:grid-cols-4 mb-6">
-          <div className="bg-white rounded-lg shadow p-5">
-            <p className="text-xs uppercase tracking-wide text-slate-400 mb-1">
-              Sessions
-            </p>
-            <p className="text-2xl font-bold text-slate-900">{stats.total}</p>
-          </div>
-
-          <div className="bg-white rounded-lg shadow p-5">
-            <p className="text-xs uppercase tracking-wide text-slate-400 mb-1">
-              Completed
-            </p>
-            <p className="text-2xl font-bold text-slate-900">
-              {stats.completed}
-            </p>
-          </div>
-
-          <div className="bg-white rounded-lg shadow p-5">
-            <p className="text-xs uppercase tracking-wide text-slate-400 mb-1">
-              Scored
-            </p>
-            <p className="text-2xl font-bold text-slate-900">{stats.scored}</p>
-          </div>
-
-          <div className="bg-white rounded-lg shadow p-5">
-            <p className="text-xs uppercase tracking-wide text-slate-400 mb-1">
-              Group Average
-            </p>
-            <p className="text-2xl font-bold text-slate-900">
-              {formatScorePercent(stats.averagePercent)}
-            </p>
-          </div>
+          {[
+            { label: "Sessions", value: stats.total },
+            { label: "Completed", value: stats.completed },
+            { label: "Scored", value: stats.scored },
+            { label: "Group Average", value: formatScorePercent(stats.averagePercent) },
+          ].map((card) => (
+            <div key={card.label} className="bg-white rounded-lg shadow p-5 border-t-4 border-[#002f6b]">
+              <p className="text-xs uppercase tracking-wide text-slate-400 mb-1">{card.label}</p>
+              <p className="text-2xl font-bold text-[#3b3a39]">{card.value}</p>
+            </div>
+          ))}
         </div>
 
+        {/* Advisor summary table */}
         <section className="bg-white rounded-lg shadow overflow-hidden mb-6">
           <div className="px-5 py-4 border-b border-slate-200">
-            <h2 className="font-semibold text-slate-900">Advisor Summary</h2>
+            <h2 className="font-semibold text-[#3b3a39]">Advisor Summary</h2>
             <p className="text-sm text-slate-500 mt-1">
               Advisor performance for the selected time segment.
             </p>
           </div>
 
-          {loading && (
-            <p className="text-sm text-slate-500 px-5 py-4">Loading...</p>
-          )}
-
+          {loading && <p className="text-sm text-slate-500 px-5 py-4">Loading...</p>}
           {error && <p className="text-sm text-red-600 px-5 py-4">{error}</p>}
 
           {!loading && advisorSummaries.length === 0 && !error && (
@@ -290,44 +260,28 @@ export default function AdminResultsPage() {
               <table className="min-w-full divide-y divide-slate-200">
                 <thead className="bg-slate-50">
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-                      Advisor
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-                      Completed Calls
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-                      Scored Calls
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-                      Average Score
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-                      Last Session
-                    </th>
+                    {["Advisor", "Completed Calls", "Scored Calls", "Average Score", "Last Session"].map((h) => (
+                      <th key={h} className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                        {h}
+                      </th>
+                    ))}
                   </tr>
                 </thead>
-
                 <tbody className="divide-y divide-slate-100">
                   {advisorSummaries.map((advisor) => (
                     <tr key={advisor.advisorId} className="hover:bg-slate-50">
                       <td className="px-4 py-4">
-                      <Link
-                        href={`/admin/advisors/${advisor.advisorId}`}
-                        className="text-sm font-medium text-amber-600 hover:underline">
-                        {advisor.advisorName}
+                        <Link
+                          href={`/admin/advisors/${advisor.advisorId}`}
+                          className="text-sm font-medium text-[#002f6b] hover:underline"
+                        >
+                          {advisor.advisorName}
                         </Link>
-                        <p className="text-xs text-slate-400">
-                          {advisor.advisorEmail}
-                        </p>
+                        <p className="text-xs text-slate-400">{advisor.advisorEmail}</p>
                       </td>
-                      <td className="px-4 py-4 text-sm text-slate-700">
-                        {advisor.completedCalls}
-                      </td>
-                      <td className="px-4 py-4 text-sm text-slate-700">
-                        {advisor.scoredCalls}
-                      </td>
-                      <td className="px-4 py-4 text-sm font-semibold text-slate-800">
+                      <td className="px-4 py-4 text-sm text-slate-700">{advisor.completedCalls}</td>
+                      <td className="px-4 py-4 text-sm text-slate-700">{advisor.scoredCalls}</td>
+                      <td className="px-4 py-4 text-sm font-semibold text-[#3b3a39]">
                         {formatScorePercent(advisor.averagePercent)}
                       </td>
                       <td className="px-4 py-4 text-sm text-slate-500">
@@ -345,10 +299,11 @@ export default function AdminResultsPage() {
           <p className="text-sm text-slate-500">No training sessions yet.</p>
         )}
 
+        {/* Session results table */}
         {!loading && filteredSessions.length > 0 && (
           <div className="bg-white rounded-lg shadow overflow-hidden">
             <div className="px-5 py-4 border-b border-slate-200">
-              <h2 className="font-semibold text-slate-900">Session Results</h2>
+              <h2 className="font-semibold text-[#3b3a39]">Session Results</h2>
               <p className="text-sm text-slate-500 mt-1">
                 Individual training sessions for the selected time segment.
               </p>
@@ -358,84 +313,51 @@ export default function AdminResultsPage() {
               <table className="min-w-full divide-y divide-slate-200">
                 <thead className="bg-slate-50">
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-                      Advisor
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-                      Persona
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-                      Scenario
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-                      Date
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-                      Status
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-                      Score
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-                      Summary
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-                      Action
-                    </th>
+                    {["Advisor", "Persona", "Scenario", "Date", "Status", "Score", "Summary", "Action"].map((h) => (
+                      <th key={h} className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                        {h}
+                      </th>
+                    ))}
                   </tr>
                 </thead>
-
                 <tbody className="divide-y divide-slate-100">
                   {filteredSessions.map((session) => (
                     <tr key={session.id} className="hover:bg-slate-50">
                       <td className="px-4 py-4 align-top">
-                        <p className="text-sm font-medium text-slate-800">
+                        <p className="text-sm font-medium text-[#3b3a39]">
                           {session.user?.name ?? "Unknown Advisor"}
                         </p>
-                        <p className="text-xs text-slate-400">
-                          {session.user?.email}
-                        </p>
+                        <p className="text-xs text-slate-400">{session.user?.email}</p>
                       </td>
-
                       <td className="px-4 py-4 align-top text-sm text-slate-700">
                         {personaName(session)}
                       </td>
-
                       <td className="px-4 py-4 align-top">
-                        <p className="text-sm text-slate-700">
-                          {session.scenario?.title ?? "Scenario"}
-                        </p>
+                        <p className="text-sm text-slate-700">{session.scenario?.title ?? "Scenario"}</p>
                         {session.scenario?.vehicle && (
-                          <p className="text-xs text-slate-400">
-                            {session.scenario.vehicle}
-                          </p>
+                          <p className="text-xs text-slate-400">{session.scenario.vehicle}</p>
                         )}
                       </td>
-
                       <td className="px-4 py-4 align-top text-sm text-slate-500">
                         {sessionDate(session)}
                       </td>
-
                       <td className="px-4 py-4 align-top">
                         <span className="inline-flex rounded-full bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600">
                           {session.status}
                         </span>
                       </td>
-
-                      <td className="px-4 py-4 align-top text-sm font-semibold text-slate-800">
+                      <td className="px-4 py-4 align-top text-sm font-semibold text-[#3b3a39]">
                         {session.scorecardResult
                           ? `${session.scorecardResult.totalScore}/${session.scorecardResult.maxScore}`
                           : "Not scored"}
                       </td>
-
                       <td className="px-4 py-4 align-top text-sm text-slate-600 max-w-xs">
                         {preview(session.scorecardResult?.summary)}
                       </td>
-
                       <td className="px-4 py-4 align-top">
                         <Link
                           href={`/results/${session.id}`}
-                          className="text-sm font-medium text-amber-600 hover:underline"
+                          className="text-sm font-medium text-[#002f6b] hover:underline"
                         >
                           View Results
                         </Link>

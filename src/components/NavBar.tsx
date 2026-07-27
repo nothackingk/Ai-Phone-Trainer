@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { clearCurrentUser, getCurrentUser } from "@/lib/currentUser";
@@ -66,31 +67,42 @@ export default function NavBar() {
   }
 
   return (
-    <nav className="bg-slate-900 text-white px-6 py-3 flex items-center justify-between">
+    <nav className="bg-[#002f6b] text-white px-6 py-3 flex items-center justify-between shadow-md">
       <div className="flex items-center gap-6">
-        <span className="font-bold text-amber-400">JB Import Auto</span>
-        <Link href="/dashboard" className="text-sm hover:text-amber-300">
+        <Link href="/dashboard" className="flex items-center gap-3">
+          <Image
+            src="/jb-logo.png"
+            alt="JB Import Auto"
+            width={36}
+            height={36}
+            className="object-contain"
+          />
+          <span className="font-bold text-white text-sm tracking-wide hidden sm:inline">
+            JB Import Auto
+          </span>
+        </Link>
+        <Link href="/dashboard" className="text-sm hover:text-[#5c7bb1] transition-colors">
           Dashboard
         </Link>
-        <Link href="/train" className="text-sm hover:text-amber-300">
+        <Link href="/train" className="text-sm hover:text-[#5c7bb1] transition-colors">
           Train
         </Link>
-        <Link href="/history" className="text-sm hover:text-amber-300">
+        <Link href="/history" className="text-sm hover:text-[#5c7bb1] transition-colors">
           History
         </Link>
         {(user?.role === "MANAGER" || user?.role === "ADMIN") && (
-        <Link href="/admin/results" className="text-sm hover:text-amber-300">
-        Admin Results
-        </Link>
+          <Link href="/admin/results" className="text-sm hover:text-[#5c7bb1] transition-colors">
+            Admin Results
+          </Link>
         )}
       </div>
 
       {user && (
         <div className="flex items-center gap-4">
-          <span className="text-sm text-slate-300">{user.name}</span>
+          <span className="text-sm text-blue-200">{user.name}</span>
           <button
             onClick={logout}
-            className="text-sm text-slate-400 hover:text-white"
+            className="text-sm text-blue-300 hover:text-white transition-colors"
           >
             Sign out
           </button>

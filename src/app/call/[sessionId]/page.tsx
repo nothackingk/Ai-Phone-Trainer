@@ -87,7 +87,7 @@ export default function CallPage() {
       <main className="flex-1 max-w-3xl w-full mx-auto p-6 flex flex-col">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h1 className="text-xl font-bold text-slate-900">Training Call In Progress</h1>
+            <h1 className="text-xl font-bold text-[#3b3a39]">Training Call In Progress</h1>
             <p className="text-xs text-slate-500">
               You are the advisor. The AI customer replies will appear in the transcript.
             </p>
@@ -95,14 +95,14 @@ export default function CallPage() {
           <button
             onClick={endCall}
             disabled={ending}
-            className="bg-red-600 hover:bg-red-700 disabled:bg-slate-300 text-white text-sm font-medium px-4 py-2 rounded"
+            className="bg-red-700 hover:bg-red-800 disabled:bg-slate-300 text-white text-sm font-medium px-4 py-2 rounded transition-colors"
           >
             {ending ? "Ending..." : "End Call"}
           </button>
         </div>
 
         {error && <p className="text-sm text-red-600 mb-2">{error}</p>}
-        {endError && <p className="text-sm text-amber-600 mb-2">{endError}</p>}
+        {endError && <p className="text-sm text-[#5c7bb1] mb-2">{endError}</p>}
 
         <div className="flex-1 bg-white rounded-lg shadow p-4 overflow-y-auto mb-4 min-h-[380px] max-h-[480px]">
           {visibleTurns.length === 0 && (
@@ -118,8 +118,8 @@ export default function CallPage() {
                   <div
                     className={`max-w-[75%] rounded-lg px-4 py-2 text-sm ${
                       isAdvisor
-                        ? "bg-amber-500 text-white"
-                        : "bg-slate-200 text-slate-800"
+                        ? "bg-[#002f6b] text-white"
+                        : "bg-slate-200 text-[#3b3a39]"
                     }`}
                   >
                     <p className="text-[10px] uppercase tracking-wide opacity-70 mb-1">
@@ -140,12 +140,12 @@ export default function CallPage() {
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && send()}
             placeholder="Type what you would say to the customer"
-            className="flex-1 border border-slate-300 rounded px-4 py-2 text-sm focus:outline-none focus:border-amber-500"
+            className="flex-1 border border-slate-300 rounded px-4 py-2 text-sm focus:outline-none focus:border-[#5c7bb1]"
           />
           <button
             onClick={send}
             disabled={sending || !input.trim()}
-            className="bg-slate-900 hover:bg-slate-700 disabled:bg-slate-300 text-white text-sm font-medium px-5 py-2 rounded"
+            className="bg-[#002f6b] hover:bg-[#003d8a] disabled:bg-slate-300 text-white text-sm font-medium px-5 py-2 rounded transition-colors"
           >
             {sending ? "Sending..." : "Send"}
           </button>

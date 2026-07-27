@@ -102,8 +102,7 @@ export default function AdminAdvisorResultsPage() {
         current.scoredCount += 1;
 
         if (maxScore > 0) {
-          current.scorePercentTotal +=
-            (criterionResult.score / maxScore) * 100;
+          current.scorePercentTotal += (criterionResult.score / maxScore) * 100;
         }
 
         if (!current.latestFeedback && criterionResult.feedback) {
@@ -137,16 +136,16 @@ export default function AdminAdvisorResultsPage() {
         <div className="mb-6">
           <Link
             href="/admin/results"
-            className="text-sm font-medium text-amber-600 hover:underline"
+            className="text-sm font-medium text-[#002f6b] hover:underline"
           >
-            Back to Admin Results
+            ← Back to Admin Results
           </Link>
 
           <p className="text-xs uppercase tracking-wide text-slate-400 mt-4 mb-1">
             Advisor Results
           </p>
 
-          <h1 className="text-2xl font-bold text-slate-900">
+          <h1 className="text-2xl font-bold text-[#3b3a39]">
             {advisor?.name ?? "Advisor"}
           </h1>
 
@@ -156,54 +155,29 @@ export default function AdminAdvisorResultsPage() {
         </div>
 
         {loading && <p className="text-sm text-slate-500">Loading...</p>}
-
         {error && <p className="text-sm text-red-600">{error}</p>}
 
         {!loading && !error && (
           <>
+            {/* Stats */}
             <div className="grid gap-4 md:grid-cols-4 mb-6">
-              <div className="bg-white rounded-lg shadow p-5">
-                <p className="text-xs uppercase tracking-wide text-slate-400 mb-1">
-                  Sessions
-                </p>
-                <p className="text-2xl font-bold text-slate-900">
-                  {stats.total}
-                </p>
-              </div>
-
-              <div className="bg-white rounded-lg shadow p-5">
-                <p className="text-xs uppercase tracking-wide text-slate-400 mb-1">
-                  Completed
-                </p>
-                <p className="text-2xl font-bold text-slate-900">
-                  {stats.completed}
-                </p>
-              </div>
-
-              <div className="bg-white rounded-lg shadow p-5">
-                <p className="text-xs uppercase tracking-wide text-slate-400 mb-1">
-                  Scored
-                </p>
-                <p className="text-2xl font-bold text-slate-900">
-                  {stats.scored}
-                </p>
-              </div>
-
-              <div className="bg-white rounded-lg shadow p-5">
-                <p className="text-xs uppercase tracking-wide text-slate-400 mb-1">
-                  Average Score
-                </p>
-                <p className="text-2xl font-bold text-slate-900">
-                  {formatPercent(stats.averagePercent)}
-                </p>
-              </div>
+              {[
+                { label: "Sessions", value: stats.total },
+                { label: "Completed", value: stats.completed },
+                { label: "Scored", value: stats.scored },
+                { label: "Average Score", value: formatPercent(stats.averagePercent) },
+              ].map((card) => (
+                <div key={card.label} className="bg-white rounded-lg shadow p-5 border-t-4 border-[#002f6b]">
+                  <p className="text-xs uppercase tracking-wide text-slate-400 mb-1">{card.label}</p>
+                  <p className="text-2xl font-bold text-[#3b3a39]">{card.value}</p>
+                </div>
+              ))}
             </div>
 
+            {/* Criterion trends */}
             <section className="bg-white rounded-lg shadow overflow-hidden mb-6">
               <div className="px-5 py-4 border-b border-slate-200">
-                <h2 className="font-semibold text-slate-900">
-                  Scorecard Category Trends
-                </h2>
+                <h2 className="font-semibold text-[#3b3a39]">Scorecard Category Trends</h2>
                 <p className="text-sm text-slate-500 mt-1">
                   Lowest average categories appear first so managers can quickly
                   see where the advisor may need coaching.
@@ -219,28 +193,20 @@ export default function AdminAdvisorResultsPage() {
                   <table className="min-w-full divide-y divide-slate-200">
                     <thead className="bg-slate-50">
                       <tr>
-                        <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-                          Category
-                        </th>
-                        <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-                          Avg. Score
-                        </th>
-                        <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-                          Scored Calls
-                        </th>
-                        <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-                          Recent Feedback
-                        </th>
+                        {["Category", "Avg. Score", "Scored Calls", "Recent Feedback"].map((h) => (
+                          <th key={h} className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            {h}
+                          </th>
+                        ))}
                       </tr>
                     </thead>
-
                     <tbody className="divide-y divide-slate-100">
                       {criterionSummaries.map((criterion) => (
                         <tr key={criterion.criterionId} className="hover:bg-slate-50">
-                          <td className="px-4 py-4 text-sm font-medium text-slate-800">
+                          <td className="px-4 py-4 text-sm font-medium text-[#3b3a39]">
                             {criterion.name}
                           </td>
-                          <td className="px-4 py-4 text-sm font-semibold text-slate-800">
+                          <td className="px-4 py-4 text-sm font-semibold text-[#3b3a39]">
                             {formatPercent(criterion.averagePercent)}
                           </td>
                           <td className="px-4 py-4 text-sm text-slate-700">
@@ -257,11 +223,10 @@ export default function AdminAdvisorResultsPage() {
               )}
             </section>
 
+            {/* Individual sessions */}
             <section className="bg-white rounded-lg shadow overflow-hidden">
               <div className="px-5 py-4 border-b border-slate-200">
-                <h2 className="font-semibold text-slate-900">
-                  Individual Sessions
-                </h2>
+                <h2 className="font-semibold text-[#3b3a39]">Individual Sessions</h2>
                 <p className="text-sm text-slate-500 mt-1">
                   Training sessions and scorecards for this advisor.
                 </p>
@@ -276,63 +241,40 @@ export default function AdminAdvisorResultsPage() {
                   <table className="min-w-full divide-y divide-slate-200">
                     <thead className="bg-slate-50">
                       <tr>
-                        <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-                          Date
-                        </th>
-                        <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-                          Persona
-                        </th>
-                        <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-                          Scenario
-                        </th>
-                        <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-                          Score
-                        </th>
-                        <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-                          Action Plan
-                        </th>
-                        <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-                          Action
-                        </th>
+                        {["Date", "Persona", "Scenario", "Score", "Action Plan", "Action"].map((h) => (
+                          <th key={h} className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            {h}
+                          </th>
+                        ))}
                       </tr>
                     </thead>
-
                     <tbody className="divide-y divide-slate-100">
                       {sessions.map((session) => (
                         <tr key={session.id} className="hover:bg-slate-50">
                           <td className="px-4 py-4 align-top text-sm text-slate-500">
                             {sessionDate(session)}
                           </td>
-
                           <td className="px-4 py-4 align-top text-sm text-slate-700">
                             {personaName(session)}
                           </td>
-
                           <td className="px-4 py-4 align-top">
-                            <p className="text-sm text-slate-700">
-                              {session.scenario?.title ?? "Scenario"}
-                            </p>
+                            <p className="text-sm text-slate-700">{session.scenario?.title ?? "Scenario"}</p>
                             {session.scenario?.vehicle && (
-                              <p className="text-xs text-slate-400">
-                                {session.scenario.vehicle}
-                              </p>
+                              <p className="text-xs text-slate-400">{session.scenario.vehicle}</p>
                             )}
                           </td>
-
-                          <td className="px-4 py-4 align-top text-sm font-semibold text-slate-800">
+                          <td className="px-4 py-4 align-top text-sm font-semibold text-[#3b3a39]">
                             {session.scorecardResult
                               ? `${session.scorecardResult.totalScore}/${session.scorecardResult.maxScore}`
                               : "Not scored"}
                           </td>
-
                           <td className="px-4 py-4 align-top text-sm text-slate-600 max-w-md">
                             {preview(session.scorecardResult?.actionPlan)}
                           </td>
-
                           <td className="px-4 py-4 align-top">
                             <Link
                               href={`/results/${session.id}`}
-                              className="text-sm font-medium text-amber-600 hover:underline"
+                              className="text-sm font-medium text-[#002f6b] hover:underline"
                             >
                               View Results
                             </Link>
