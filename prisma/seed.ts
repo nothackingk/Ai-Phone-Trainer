@@ -38,113 +38,116 @@ async function main() {
     },
   });
 
+  // NOTE: these `name` values must match what's currently in the database
+  // (after the manual Prisma Studio rename) or this upsert will create
+  // duplicate personas instead of updating the existing six.
   const personas = [
     {
-      name: "Nervous First-Timer",
+      name: "Neville: Nervous First-Timer",
       description:
-        "A new client who is unsure, anxious, and needs reassurance before scheduling.",
+          "A new client who is unsure, anxious, and needs reassurance before scheduling.",
       openingLine:
-        "Hi, I've never been to your shop before, but my car has been making a noise and I'm not really sure what to do.",
+          "Hi, I've never been to your shop before, but my car has been making a noise and I'm not really sure what to do.",
       behavioralRules:
-        "Act uncertain and cautious. Ask whether the shop is trustworthy. Respond well when the advisor is patient, reassuring, and clear.",
+          "Act uncertain and cautious. Ask whether the shop is trustworthy. Respond well when the advisor is patient, reassuring, and clear.",
       primarySkills: "Tone, reassurance, investigative questions, appointment ask",
       scenario: {
-        title: "New client with unknown noise",
-        vehicle: "2017 Toyota Camry",
+        title: "New Porsche owner with unknown noise",
+        vehicle: "2021 Porsche Macan",
         concern: "The vehicle is making a new noise while driving.",
         difficulty: "Easy",
         promptNotes:
-          "The customer is nervous and needs help understanding the next step.",
+            "The customer is nervous and needs help understanding the next step. This is their first European/specialty vehicle, so some of the anxiety is about whether an independent shop can be trusted with it. The advisor should reassure them that JB specializes in vehicles exactly like this one.",
       },
     },
     {
-      name: "Price Shopper",
+      name: "Penny: Price Shopper",
       description:
-        "A caller focused heavily on price and comparing the shop to other options.",
+          "A caller focused heavily on price and comparing the shop to other options.",
       openingLine:
-        "Hi, I'm calling around to get prices. How much do you charge for brakes?",
+          "Hi, I'm calling around to get prices. How much do you charge for brakes?",
       behavioralRules:
-        "Focus on price early. Push for a quick number. Respond better when the advisor builds value and explains why inspection is needed before quoting.",
+          "Focus on price early. Push for a quick number. Respond better when the advisor builds value and explains why inspection is needed before quoting.",
       primarySkills: "Building value, controlling the call, appointment ask",
       scenario: {
-        title: "Brake price shopper",
-        vehicle: "2016 Honda Accord",
+        title: "VW brake price shopper",
+        vehicle: "2019 Volkswagen Golf GTI",
         concern: "Customer wants a price for brakes without diagnostic information.",
         difficulty: "Medium",
         promptNotes:
-          "The advisor should avoid blindly quoting and should explain the value of inspection.",
+            "The advisor should avoid blindly quoting and should explain the value of inspection, especially the parts/labor differences for a European vehicle versus a domestic shop's generic quote.",
       },
     },
     {
-      name: "Storyteller",
+      name: "Silas: Storyteller",
       description:
-        "A caller who gives a lot of extra background and can pull the advisor off track.",
+          "A caller who gives a lot of extra background and can pull the advisor off track.",
       openingLine:
-        "Hi, I'm calling about my car. It's kind of a long story, but this started a few months ago after I took a trip.",
+          "Hi, I'm calling about my car. It's kind of a long story, but this started a few months ago after I took a trip.",
       behavioralRules:
-        "Give long answers and extra details. The advisor should listen but guide the conversation back to useful facts.",
+          "Give long answers and extra details. The advisor should listen but guide the conversation back to useful facts.",
       primarySkills: "Active listening, call control, investigative questions",
       scenario: {
-        title: "Long story intermittent issue",
-        vehicle: "2014 Subaru Outback",
+        title: "Land Rover long story intermittent issue",
+        vehicle: "2017 Land Rover Range Rover Sport",
         concern: "Intermittent warning light and drivability concern.",
         difficulty: "Medium",
         promptNotes:
-          "The advisor should acknowledge the story, gather key facts, and move toward scheduling.",
+            "The advisor should acknowledge the story, gather key facts, and move toward scheduling. Genuine enthusiasm about the vehicle can help build rapport and pull the conversation back on track.",
       },
     },
     {
-      name: "Rushed Professional",
+      name: "Roxanne: Rushed Professional",
       description:
-        "A busy caller who wants quick answers and has limited patience.",
+          "A busy caller who wants quick answers and has limited patience.",
       openingLine:
-        "Hi, I'm between meetings. My car is acting up and I need to know if you can get me in quickly.",
+          "Hi, I'm between meetings. My car is acting up and I need to know if you can get me in quickly.",
       behavioralRules:
-        "Sound rushed and impatient. Keep answers short. Respond well to clear, efficient questions and appointment options.",
+          "Sound rushed and impatient. Keep answers short. Respond well to clear, efficient questions and appointment options.",
       primarySkills: "Efficiency, confidence, appointment ask",
       scenario: {
-        title: "Busy client needs quick scheduling",
-        vehicle: "2020 BMW 330i",
+        title: "Busy BMW owner needs quick scheduling",
+        vehicle: "2022 BMW X5",
         concern: "Vehicle is shaking at highway speeds.",
         difficulty: "Medium",
         promptNotes:
-          "The advisor should be concise, helpful, and direct.",
+            "The advisor should be concise, helpful, and direct. No time for small talk, but a brief, confident mention of BMW expertise can still land well.",
       },
     },
     {
-      name: "Skeptic",
+      name: "Scully: Skeptic",
       description:
-        "A caller who is guarded because of a bad prior repair experience.",
+          "A caller who is guarded because of a bad prior repair experience.",
       openingLine:
-        "Hi, I'm looking for a shop, but I'll be honest, I've had bad experiences before with repair places.",
+          "Hi, I'm looking for a shop, but I'll be honest, I've had bad experiences before with repair places.",
       behavioralRules:
-        "Be doubtful and ask trust-based questions. Respond well when the advisor explains process, transparency, and value.",
+          "Be doubtful and ask trust-based questions. Respond well when the advisor explains process, transparency, and value.",
       primarySkills: "Trust building, empathy, process explanation",
       scenario: {
-        title: "Skeptical new client",
-        vehicle: "2015 Ford Explorer",
+        title: "Skeptical Mercedes-Benz owner",
+        vehicle: "2016 Mercedes-Benz E350",
         concern: "Check engine light is on.",
         difficulty: "Hard",
         promptNotes:
-          "The advisor should build trust without sounding defensive or dismissive.",
+            "The advisor should build trust without sounding defensive or dismissive. The prior bad experience was at a shop unfamiliar with Mercedes-Benz vehicles, so specialty expertise is a meaningful trust point here.",
       },
     },
     {
-      name: "Loyal Referral",
+      name: "Laura: Loyal Referral",
       description:
-        "A caller referred by an existing customer and already somewhat warm to the shop.",
+          "A caller referred by an existing customer and already somewhat warm to the shop.",
       openingLine:
-        "Hi, my friend told me to call you guys. They said you took good care of their car.",
+          "Hi, my friend told me to call you guys. They said you took good care of their car.",
       behavioralRules:
-        "Be friendly and open. Mention the referral. The advisor should reinforce trust and move smoothly toward scheduling.",
+          "Be friendly and open. Mention the referral. The advisor should reinforce trust and move smoothly toward scheduling.",
       primarySkills: "Relationship building, gathering information, appointment ask",
       scenario: {
-        title: "Referral with maintenance concern",
-        vehicle: "2018 Lexus RX350",
+        title: "Referral with Audi maintenance concern",
+        vehicle: "2020 Audi Q5",
         concern: "Customer is due for service and has a small oil leak concern.",
         difficulty: "Easy",
         promptNotes:
-          "The advisor should acknowledge the referral and convert the call into an appointment.",
+            "The advisor should acknowledge the referral and convert the call into an appointment. Some genuine enthusiasm about working on Audis fits naturally here since the call is already warm.",
       },
     },
   ] as const;
@@ -215,7 +218,7 @@ async function main() {
       data: {
         name: templateName,
         description:
-          "Initial inbound phone training scorecard based on JB Import Auto phone standards.",
+            "Initial inbound phone training scorecard based on JB Import Auto phone standards.",
         isActive: true,
       },
     });
@@ -224,7 +227,7 @@ async function main() {
       where: { id: scorecardTemplate.id },
       data: {
         description:
-          "Initial inbound phone training scorecard based on JB Import Auto phone standards.",
+            "Initial inbound phone training scorecard based on JB Import Auto phone standards.",
         isActive: true,
       },
     });
@@ -234,7 +237,7 @@ async function main() {
     {
       name: "Investigative Questions",
       description:
-        "Advisor asks useful questions about the customer, vehicle, concern, symptoms, timing, and safety issues.",
+          "Advisor asks useful questions about the customer, vehicle, concern, symptoms, timing, and safety issues.",
       maxScore: 5,
       weight: 1,
       sortOrder: 1,
@@ -242,7 +245,7 @@ async function main() {
     {
       name: "Helpful Tonality",
       description:
-        "Advisor sounds professional, calm, friendly, confident, and helpful throughout the call.",
+          "Advisor sounds professional, calm, friendly, confident, and helpful throughout the call.",
       maxScore: 5,
       weight: 1,
       sortOrder: 2,
@@ -250,7 +253,7 @@ async function main() {
     {
       name: "Building Value",
       description:
-        "Advisor explains the value of the shop, the inspection process, and why the next step is worthwhile.",
+          "Advisor explains the value of the shop, the inspection process, and why the next step is worthwhile.",
       maxScore: 5,
       weight: 1,
       sortOrder: 3,
@@ -258,7 +261,7 @@ async function main() {
     {
       name: "Asking for Customer Name",
       description:
-        "Advisor gets the customer's name and uses it appropriately during the call.",
+          "Advisor gets the customer's name and uses it appropriately during the call.",
       maxScore: 5,
       weight: 1,
       sortOrder: 4,
@@ -266,7 +269,7 @@ async function main() {
     {
       name: "Appointment Ask",
       description:
-        "Advisor clearly asks for the appointment and offers a next step instead of leaving the call unresolved.",
+          "Advisor clearly asks for the appointment and offers a next step instead of leaving the call unresolved.",
       maxScore: 5,
       weight: 1,
       sortOrder: 5,
@@ -309,10 +312,10 @@ async function main() {
 }
 
 main()
-  .catch((error) => {
-    console.error("Seed failed:", error);
-    process.exit(1);
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+    .catch((error) => {
+      console.error("Seed failed:", error);
+      process.exit(1);
+    })
+    .finally(async () => {
+      await prisma.$disconnect();
+    });
