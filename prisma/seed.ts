@@ -40,7 +40,8 @@ async function main() {
 
   const personas = [
     {
-      name: "Nervous First-Timer",
+      oldName: "Nervous First-Timer",
+      name: "Neville: Nervous First-Timer",
       description:
         "A new client who is unsure, anxious, and needs reassurance before scheduling.",
       openingLine:
@@ -49,16 +50,18 @@ async function main() {
         "Act uncertain and cautious. Ask whether the shop is trustworthy. Respond well when the advisor is patient, reassuring, and clear.",
       primarySkills: "Tone, reassurance, investigative questions, appointment ask",
       scenario: {
-        title: "New client with unknown noise",
-        vehicle: "2017 Toyota Camry",
+        oldTitle: "New client with unknown noise",
+        title: "New Porsche owner with unknown noise",
+        vehicle: "2021 Porsche Macan",
         concern: "The vehicle is making a new noise while driving.",
         difficulty: "Easy",
         promptNotes:
-          "The customer is nervous and needs help understanding the next step.",
+          "The customer is nervous and needs help understanding the next step. This is their first European/specialty vehicle, so some of the anxiety is about whether an independent shop can be trusted with it. The advisor should reassure them that JB Import Auto specializes in vehicles like this.",
       },
     },
     {
-      name: "Price Shopper",
+      oldName: "Price Shopper",
+      name: "Penny: Price Shopper",
       description:
         "A caller focused heavily on price and comparing the shop to other options.",
       openingLine:
@@ -67,16 +70,18 @@ async function main() {
         "Focus on price early. Push for a quick number. Respond better when the advisor builds value and explains why inspection is needed before quoting.",
       primarySkills: "Building value, controlling the call, appointment ask",
       scenario: {
-        title: "Brake price shopper",
-        vehicle: "2016 Honda Accord",
+        oldTitle: "Brake price shopper",
+        title: "VW brake price shopper",
+        vehicle: "2019 Volkswagen Golf GTI",
         concern: "Customer wants a price for brakes without diagnostic information.",
         difficulty: "Medium",
         promptNotes:
-          "The advisor should avoid blindly quoting and should explain the value of inspection.",
+          "The advisor should avoid blindly quoting and should explain the value of inspection, especially the parts, labor, and diagnostic differences for a European vehicle versus a generic quote from a general repair shop.",
       },
     },
     {
-      name: "Storyteller",
+      oldName: "Storyteller",
+      name: "Silas: Storyteller",
       description:
         "A caller who gives a lot of extra background and can pull the advisor off track.",
       openingLine:
@@ -85,16 +90,18 @@ async function main() {
         "Give long answers and extra details. The advisor should listen but guide the conversation back to useful facts.",
       primarySkills: "Active listening, call control, investigative questions",
       scenario: {
-        title: "Long story intermittent issue",
-        vehicle: "2014 Subaru Outback",
+        oldTitle: "Long story intermittent issue",
+        title: "Land Rover long story intermittent issue",
+        vehicle: "2017 Land Rover Range Rover Sport",
         concern: "Intermittent warning light and drivability concern.",
         difficulty: "Medium",
         promptNotes:
-          "The advisor should acknowledge the story, gather key facts, and move toward scheduling.",
+          "The advisor should acknowledge the story, gather key facts, and move toward scheduling. Genuine enthusiasm about the vehicle can help build rapport and pull the conversation back on track.",
       },
     },
     {
-      name: "Rushed Professional",
+      oldName: "Rushed Professional",
+      name: "Roxanne: Rushed Professional",
       description:
         "A busy caller who wants quick answers and has limited patience.",
       openingLine:
@@ -103,16 +110,18 @@ async function main() {
         "Sound rushed and impatient. Keep answers short. Respond well to clear, efficient questions and appointment options.",
       primarySkills: "Efficiency, confidence, appointment ask",
       scenario: {
-        title: "Busy client needs quick scheduling",
-        vehicle: "2020 BMW 330i",
+        oldTitle: "Busy client needs quick scheduling",
+        title: "Busy BMW owner needs quick scheduling",
+        vehicle: "2022 BMW X5",
         concern: "Vehicle is shaking at highway speeds.",
         difficulty: "Medium",
         promptNotes:
-          "The advisor should be concise, helpful, and direct.",
+          "The advisor should be concise, helpful, and direct. The caller does not have time for small talk, but a brief, confident mention of BMW expertise can still help build trust.",
       },
     },
     {
-      name: "Skeptic",
+      oldName: "Skeptic",
+      name: "Scully: Skeptic",
       description:
         "A caller who is guarded because of a bad prior repair experience.",
       openingLine:
@@ -121,16 +130,18 @@ async function main() {
         "Be doubtful and ask trust-based questions. Respond well when the advisor explains process, transparency, and value.",
       primarySkills: "Trust building, empathy, process explanation",
       scenario: {
-        title: "Skeptical new client",
-        vehicle: "2015 Ford Explorer",
+        oldTitle: "Skeptical new client",
+        title: "Skeptical Mercedes-Benz owner",
+        vehicle: "2016 Mercedes-Benz E350",
         concern: "Check engine light is on.",
         difficulty: "Hard",
         promptNotes:
-          "The advisor should build trust without sounding defensive or dismissive.",
+          "The advisor should build trust without sounding defensive or dismissive. The prior bad experience was at a shop unfamiliar with Mercedes-Benz vehicles, so specialty expertise is a meaningful trust point here.",
       },
     },
     {
-      name: "Loyal Referral",
+      oldName: "Loyal Referral",
+      name: "Laura: Loyal Referral",
       description:
         "A caller referred by an existing customer and already somewhat warm to the shop.",
       openingLine:
@@ -139,66 +150,124 @@ async function main() {
         "Be friendly and open. Mention the referral. The advisor should reinforce trust and move smoothly toward scheduling.",
       primarySkills: "Relationship building, gathering information, appointment ask",
       scenario: {
-        title: "Referral with maintenance concern",
-        vehicle: "2018 Lexus RX350",
+        oldTitle: "Referral with maintenance concern",
+        title: "Referral with Audi maintenance concern",
+        vehicle: "2020 Audi Q5",
         concern: "Customer is due for service and has a small oil leak concern.",
         difficulty: "Easy",
         promptNotes:
-          "The advisor should acknowledge the referral and convert the call into an appointment.",
+          "The advisor should acknowledge the referral and convert the call into an appointment. Some genuine enthusiasm about working on Audis fits naturally here since the call is already warm.",
       },
     },
   ] as const;
 
   for (const personaData of personas) {
-    const persona = await prisma.persona.upsert({
-      where: { name: personaData.name },
-      update: {
-        description: personaData.description,
-        openingLine: personaData.openingLine,
-        behavioralRules: personaData.behavioralRules,
-        primarySkills: personaData.primarySkills,
-        isActive: true,
-      },
-      create: {
-        name: personaData.name,
-        description: personaData.description,
-        openingLine: personaData.openingLine,
-        behavioralRules: personaData.behavioralRules,
-        primarySkills: personaData.primarySkills,
-        isActive: true,
-      },
-    });
-
-    const existingScenario = await prisma.scenario.findFirst({
+    const matchingPersonas = await prisma.persona.findMany({
       where: {
-        personaId: persona.id,
-        title: personaData.scenario.title,
+        name: {
+          in: [personaData.oldName, personaData.name],
+        },
       },
     });
 
-    if (existingScenario) {
-      await prisma.scenario.update({
-        where: { id: existingScenario.id },
+    const preferredPersona =
+      matchingPersonas.find((persona) => persona.name === personaData.name) ??
+      matchingPersonas.find((persona) => persona.name === personaData.oldName);
+
+    const persona = preferredPersona
+      ? await prisma.persona.update({
+          where: { id: preferredPersona.id },
+          data: {
+            name: personaData.name,
+            description: personaData.description,
+            openingLine: personaData.openingLine,
+            behavioralRules: personaData.behavioralRules,
+            primarySkills: personaData.primarySkills,
+            isActive: true,
+          },
+        })
+      : await prisma.persona.create({
+          data: {
+            name: personaData.name,
+            description: personaData.description,
+            openingLine: personaData.openingLine,
+            behavioralRules: personaData.behavioralRules,
+            primarySkills: personaData.primarySkills,
+            isActive: true,
+          },
+        });
+
+    const duplicatePersonaIds = matchingPersonas
+      .filter((matchingPersona) => matchingPersona.id !== persona.id)
+      .map((matchingPersona) => matchingPersona.id);
+
+    if (duplicatePersonaIds.length > 0) {
+      await prisma.persona.updateMany({
+        where: {
+          id: {
+            in: duplicatePersonaIds,
+          },
+        },
         data: {
-          type: "INBOUND",
-          vehicle: personaData.scenario.vehicle,
-          concern: personaData.scenario.concern,
-          difficulty: personaData.scenario.difficulty,
-          promptNotes: personaData.scenario.promptNotes,
-          isActive: true,
+          isActive: false,
         },
       });
-    } else {
-      await prisma.scenario.create({
+    }
+
+    const scenarioData = personaData.scenario;
+
+    const matchingScenarios = await prisma.scenario.findMany({
+      where: {
+        personaId: persona.id,
+        title: {
+          in: [scenarioData.oldTitle, scenarioData.title],
+        },
+      },
+    });
+
+    const preferredScenario =
+      matchingScenarios.find((scenario) => scenario.title === scenarioData.title) ??
+      matchingScenarios.find((scenario) => scenario.title === scenarioData.oldTitle);
+
+    const scenario = preferredScenario
+      ? await prisma.scenario.update({
+          where: { id: preferredScenario.id },
+          data: {
+            title: scenarioData.title,
+            type: "INBOUND",
+            vehicle: scenarioData.vehicle,
+            concern: scenarioData.concern,
+            difficulty: scenarioData.difficulty,
+            promptNotes: scenarioData.promptNotes,
+            isActive: true,
+          },
+        })
+      : await prisma.scenario.create({
+          data: {
+            personaId: persona.id,
+            title: scenarioData.title,
+            type: "INBOUND",
+            vehicle: scenarioData.vehicle,
+            concern: scenarioData.concern,
+            difficulty: scenarioData.difficulty,
+            promptNotes: scenarioData.promptNotes,
+            isActive: true,
+          },
+        });
+
+    const duplicateScenarioIds = matchingScenarios
+      .filter((matchingScenario) => matchingScenario.id !== scenario.id)
+      .map((matchingScenario) => matchingScenario.id);
+
+    if (duplicateScenarioIds.length > 0) {
+      await prisma.scenario.updateMany({
+        where: {
+          id: {
+            in: duplicateScenarioIds,
+          },
+        },
         data: {
-          personaId: persona.id,
-          title: personaData.scenario.title,
-          type: "INBOUND",
-          vehicle: personaData.scenario.vehicle,
-          concern: personaData.scenario.concern,
-          difficulty: personaData.scenario.difficulty,
-          promptNotes: personaData.scenario.promptNotes,
-          isActive: true,
+          isActive: false,
         },
       });
     }
