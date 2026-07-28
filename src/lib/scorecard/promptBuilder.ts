@@ -24,8 +24,8 @@ export function buildScorecardPrompt(
     - Explains why the service is needed
     - Explains the consequences of delaying
     - Presents value before price
-    - Ties recommendations back to the customerâ€™s concerns
-    - Doesnâ€™t apologize for the cost
+    - Ties recommendations back to the customer's concerns
+    - Doesn't apologize for the cost
 
     Evaluate the advisor using the following scoring criteria:
     ${formattedCriteria}
@@ -50,6 +50,14 @@ export function buildScorecardPrompt(
     Each criterion in the output must correspond to exactly one criterion from the input.
 
     Use the exact criterionId associated with that criterion. Do not create new criterionIds. Do not replace criterionIds with names. Do not return "[object Object]" or any other placeholder.
+
+    For the actionPlan field:
+    - Provide a concise list of specific improvement steps for the advisor.
+    - Format the action plan as numbered items separated by newline characters.
+    - Each item should describe one actionable behavior the advisor can improve.
+    - Do not write the action plan as a paragraph.
+    - Tie recommendations directly to behaviors observed in the transcript.
+    - Only include improvements supported by the evaluation. Do not invent issues that are not demonstrated in the transcript.
 
     All numeric fields must be numbers, not strings. Do not return numbers inside quotation marks. The score for each criterion must be an integer between 1 and the criterion's maxScore.
 
