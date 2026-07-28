@@ -6,10 +6,13 @@ import Link from "next/link";
 import NavBar from "@/components/NavBar";
 import {
   getAdminResults,
+  getUsers,
   personaName,
   sessionDate,
   sessionTime,
+  updateWeeklyCallGoal,
   type Session,
+  type User,
 } from "@/lib/api";
 import { getCurrentUser } from "@/lib/currentUser";
 
@@ -32,6 +35,14 @@ function startOfDay(date: Date) {
   const copy = new Date(date);
   copy.setHours(0, 0, 0, 0);
   return copy;
+}
+
+function startOfCurrentWeek() {
+  const today = startOfDay(new Date());
+  const day = today.getDay();
+  const diff = day === 0 ? -6 : 1 - day;
+  today.setDate(today.getDate() + diff);
+  return today;
 }
 
 function matchesTimeFilter(session: Session, filter: TimeFilter) {
@@ -72,10 +83,17 @@ function formatScorePercent(value: number | null) {
   return `${value}%`;
 }
 
+function formatGoalProgress(completed: number, goal: number) {
+  if (goal <= 0) return `${completed} completed`;
+  return `${completed}/${goal}`;
+}
+
 export default function AdminResultsPage() {
   const router = useRouter();
   const [sessions, setSessions] = useState<Session[]>([]);
+  const [users, setUsers] = useState<User[]>([]);
   const [selectedFilter, setSelectedFilter] = useState<TimeFilter>("ALL");
+  const [savingGoalFor, setSavingGoalFor] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -87,10 +105,11 @@ export default function AdminResultsPage() {
       return;
     }
 
-    getAdminResults()
-      .then((data) => {
-        const sorted = [...data].sort((a, b) => sessionTime(b) - sessionTime(a));
+    Promise.all([getAdminResults(), getUsers()])
+      .then(([sessionData, userData]) => {
+        const sorted = [...sessionData].sort((a, b) => sessionTime(b) - sessionTime(a));
         setSessions(sorted);
+        setUsers(userData);
       })
       .catch(() => setError("Could not load admin results."))
       .finally(() => setLoading(false));
@@ -99,6 +118,24 @@ export default function AdminResultsPage() {
   const filteredSessions = useMemo(() => {
     return sessions.filter((session) => matchesTimeFilter(session, selectedFilter));
   }, [sessions, selectedFilter]);
+
+  const weeklyCompletedByAdvisor = useMemo(() => {
+    const weekStart = startOfCurrentWeek();
+    const completedByAdvisor = new Map<string, number>();
+
+    for (const session of sessions) {
+      const startedAt = new Date(session.startedAt);
+
+      if (session.status !== "COMPLETED" || startedAt < weekStart) {
+        continue;
+      }
+
+      const advisorId = session.user?.id ?? session.userId;
+      completedByAdvisor.set(advisorId, (completedByAdvisor.get(advisorId) ?? 0) + 1);
+    }
+
+    return completedByAdvisor;
+  }, [sessions]);
 
   const stats = useMemo(() => {
     const completed = filteredSessions.filter(
@@ -133,6 +170,8 @@ export default function AdminResultsPage() {
         advisorId: string;
         advisorName: string;
         advisorEmail?: string;
+        weeklyCallGoal: number;
+        currentWeekCompletedCalls: number;
         completedCalls: number;
         scoredCalls: number;
         scorePercentTotal: number;
@@ -140,6 +179,21 @@ export default function AdminResultsPage() {
         lastSessionLabel: string;
       }
     >();
+
+    for (const user of users.filter((user) => user.role === "ADVISOR")) {
+      byAdvisor.set(user.id, {
+        advisorId: user.id,
+        advisorName: user.name,
+        advisorEmail: user.email,
+        weeklyCallGoal: user.weeklyCallGoal ?? 0,
+        currentWeekCompletedCalls: weeklyCompletedByAdvisor.get(user.id) ?? 0,
+        completedCalls: 0,
+        scoredCalls: 0,
+        scorePercentTotal: 0,
+        lastSessionTime: 0,
+        lastSessionLabel: "",
+      });
+    }
 
     for (const session of filteredSessions) {
       const advisorId = session.user?.id ?? session.userId;
@@ -149,6 +203,8 @@ export default function AdminResultsPage() {
         advisorId,
         advisorName: session.user?.name ?? "Unknown Advisor",
         advisorEmail: session.user?.email,
+        weeklyCallGoal: session.user?.weeklyCallGoal ?? 0,
+        currentWeekCompletedCalls: weeklyCompletedByAdvisor.get(advisorId) ?? 0,
         completedCalls: 0,
         scoredCalls: 0,
         scorePercentTotal: 0,
@@ -183,9 +239,52 @@ export default function AdminResultsPage() {
           advisor.scoredCalls > 0
             ? Math.round(advisor.scorePercentTotal / advisor.scoredCalls)
             : null,
+        weeklyRemaining: Math.max(
+          advisor.weeklyCallGoal - advisor.currentWeekCompletedCalls,
+          0
+        ),
       }))
-      .sort((a, b) => b.lastSessionTime - a.lastSessionTime);
-  }, [filteredSessions]);
+      .sort((a, b) => {
+        if (b.lastSessionTime !== a.lastSessionTime) {
+          return b.lastSessionTime - a.lastSessionTime;
+        }
+
+        return a.advisorName.localeCompare(b.advisorName);
+      });
+  }, [filteredSessions, users, weeklyCompletedByAdvisor]);
+
+  function updateLocalWeeklyGoal(userId: string, weeklyCallGoal: number) {
+    const normalizedGoal = Number.isFinite(weeklyCallGoal)
+      ? Math.max(0, Math.round(weeklyCallGoal))
+      : 0;
+
+    setUsers((currentUsers) =>
+      currentUsers.map((user) =>
+        user.id === userId
+          ? { ...user, weeklyCallGoal: normalizedGoal }
+          : user
+      )
+    );
+  }
+
+  async function saveWeeklyGoal(userId: string, weeklyCallGoal: number) {
+    const normalizedGoal = Number.isFinite(weeklyCallGoal)
+      ? Math.max(0, Math.round(weeklyCallGoal))
+      : 0;
+
+    try {
+      setSavingGoalFor(userId);
+      const updatedUser = await updateWeeklyCallGoal(userId, normalizedGoal);
+
+      setUsers((currentUsers) =>
+        currentUsers.map((user) => (user.id === updatedUser.id ? updatedUser : user))
+      );
+    } catch {
+      setError("Could not update weekly call goal.");
+    } finally {
+      setSavingGoalFor(null);
+    }
+  }
 
   return (
     <div className="min-h-screen bg-slate-100">
@@ -242,7 +341,8 @@ export default function AdminResultsPage() {
           <div className="px-5 py-4 border-b border-slate-200">
             <h2 className="font-semibold text-[#3b3a39]">Advisor Summary</h2>
             <p className="text-sm text-slate-500 mt-1">
-              Advisor performance for the selected time segment.
+              Advisor performance and weekly call assignments. Weekly progress always
+              reflects the current week, regardless of the selected time segment.
             </p>
           </div>
 
@@ -251,7 +351,7 @@ export default function AdminResultsPage() {
 
           {!loading && advisorSummaries.length === 0 && !error && (
             <p className="text-sm text-slate-500 px-5 py-4">
-              No advisor activity for this time segment.
+              No advisors available yet.
             </p>
           )}
 
@@ -260,9 +360,21 @@ export default function AdminResultsPage() {
               <table className="min-w-full divide-y divide-slate-200">
                 <thead className="bg-slate-50">
                   <tr>
-                    {["Advisor", "Completed Calls", "Scored Calls", "Average Score", "Last Session"].map((h) => (
-                      <th key={h} className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-                        {h}
+                    {[
+                      "Advisor",
+                      "Weekly Goal",
+                      "This Week",
+                      "Remaining",
+                      "Completed Calls",
+                      "Scored Calls",
+                      "Average Score",
+                      "Last Session",
+                    ].map((heading) => (
+                      <th
+                        key={heading}
+                        className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500"
+                      >
+                        {heading}
                       </th>
                     ))}
                   </tr>
@@ -279,8 +391,48 @@ export default function AdminResultsPage() {
                         </Link>
                         <p className="text-xs text-slate-400">{advisor.advisorEmail}</p>
                       </td>
-                      <td className="px-4 py-4 text-sm text-slate-700">{advisor.completedCalls}</td>
-                      <td className="px-4 py-4 text-sm text-slate-700">{advisor.scoredCalls}</td>
+                      <td className="px-4 py-4 text-sm text-slate-700">
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="number"
+                            min="0"
+                            max="50"
+                            value={advisor.weeklyCallGoal}
+                            onChange={(event) =>
+                              updateLocalWeeklyGoal(
+                                advisor.advisorId,
+                                Number(event.target.value)
+                              )
+                            }
+                            onBlur={(event) =>
+                              void saveWeeklyGoal(
+                                advisor.advisorId,
+                                Number(event.target.value)
+                              )
+                            }
+                            className="w-20 rounded-md border border-slate-300 px-2 py-1 text-sm"
+                            aria-label={`Weekly call goal for ${advisor.advisorName}`}
+                          />
+                          {savingGoalFor === advisor.advisorId && (
+                            <span className="text-xs text-slate-400">Saving...</span>
+                          )}
+                        </div>
+                      </td>
+                      <td className="px-4 py-4 text-sm text-slate-700">
+                        {formatGoalProgress(
+                          advisor.currentWeekCompletedCalls,
+                          advisor.weeklyCallGoal
+                        )}
+                      </td>
+                      <td className="px-4 py-4 text-sm font-semibold text-[#3b3a39]">
+                        {advisor.weeklyCallGoal > 0 ? advisor.weeklyRemaining : "N/A"}
+                      </td>
+                      <td className="px-4 py-4 text-sm text-slate-700">
+                        {advisor.completedCalls}
+                      </td>
+                      <td className="px-4 py-4 text-sm text-slate-700">
+                        {advisor.scoredCalls}
+                      </td>
                       <td className="px-4 py-4 text-sm font-semibold text-[#3b3a39]">
                         {formatScorePercent(advisor.averagePercent)}
                       </td>
@@ -372,8 +524,8 @@ export default function AdminResultsPage() {
 
         <p className="text-xs text-slate-400 mt-4">
           Note: this is an admin/reporting foundation view. Authentication, role
-          restrictions, deeper advisor drilldowns, and report automation will be
-          handled in later work.
+          restrictions, roster management, and report automation will be handled
+          in later work.
         </p>
       </main>
     </div>
