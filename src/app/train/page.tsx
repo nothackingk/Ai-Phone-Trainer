@@ -3,11 +3,40 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import NavBar from "@/components/NavBar";
-import { getPersonas, createSession, type Persona, type Scenario } from "@/lib/api";
+import {
+  createSession,
+  getPersonas,
+  type Persona,
+  type Scenario,
+  type User,
+} from "@/lib/api";
 import { getCurrentUser } from "@/lib/currentUser";
+
+type TrainingOption = {
+  persona: Persona;
+  scenario: Scenario;
+};
+
+function getActiveScenarios(persona: Persona) {
+  return (persona.scenarios ?? []).filter((scenario) => scenario.isActive !== false);
+}
+
+function getTrainingOptions(personas: Persona[]): TrainingOption[] {
+  return personas.flatMap((persona) =>
+    getActiveScenarios(persona).map((scenario) => ({
+      persona,
+      scenario,
+    }))
+  );
+}
+
+function pickRandomOption(options: TrainingOption[]) {
+  return options[Math.floor(Math.random() * options.length)];
+}
 
 export default function TrainPage() {
   const router = useRouter();
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [personas, setPersonas] = useState<Persona[]>([]);
   const [selectedPersona, setSelectedPersona] = useState<Persona | null>(null);
   const [selectedScenario, setSelectedScenario] = useState<Scenario | null>(null);
@@ -17,35 +46,47 @@ export default function TrainPage() {
 
   useEffect(() => {
     const user = getCurrentUser();
+
     if (!user) {
       router.push("/");
       return;
     }
+
     getPersonas()
-      .then((all) => setPersonas(all.filter((p) => p.isActive !== false)))
+      .then((all) => {
+        setCurrentUser(user);
+        setPersonas(all.filter((persona) => persona.isActive !== false));
+      })
       .catch(() => setError("Could not load personas."))
       .finally(() => setLoading(false));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [router]);
 
-  function pickPersona(p: Persona) {
-    setSelectedPersona(p);
-    const scenarios = (p.scenarios ?? []).filter((s) => s.isActive !== false);
+  function pickPersona(persona: Persona) {
+    setSelectedPersona(persona);
+
+    const scenarios = getActiveScenarios(persona);
     setSelectedScenario(scenarios.length === 1 ? scenarios[0] : null);
   }
 
-  async function startCall() {
+  async function createTrainingSession(persona: Persona, scenario: Scenario) {
     const user = getCurrentUser();
-    if (!user || !selectedPersona || !selectedScenario) return;
+
+    if (!user) {
+      router.push("/");
+      return;
+    }
+
     setStarting(true);
     setError("");
+
     try {
       const session = await createSession({
         userId: user.id,
-        personaId: selectedPersona.id,
-        scenarioId: selectedScenario.id,
+        personaId: persona.id,
+        scenarioId: scenario.id,
         channel: "BROWSER",
       });
+
       router.push(`/call/${session.id}`);
     } catch {
       setError("Could not start the session. Check the API and try again.");
@@ -53,80 +94,151 @@ export default function TrainPage() {
     }
   }
 
-  const scenarios = (selectedPersona?.scenarios ?? []).filter((s) => s.isActive !== false);
+  async function startRandomCall() {
+    const options = getTrainingOptions(personas);
+
+    if (options.length === 0) {
+      setError("No active training scenarios are available.");
+      return;
+    }
+
+    const option = pickRandomOption(options);
+    await createTrainingSession(option.persona, option.scenario);
+  }
+
+  async function startSelectedCall() {
+    if (!selectedPersona || !selectedScenario) return;
+    await createTrainingSession(selectedPersona, selectedScenario);
+  }
+
+  const canUseManualControls =
+    currentUser?.role === "MANAGER" || currentUser?.role === "ADMIN";
+
+  const scenarios = selectedPersona ? getActiveScenarios(selectedPersona) : [];
+  const trainingOptions = getTrainingOptions(personas);
 
   return (
     <div className="min-h-screen bg-slate-100">
       <NavBar />
-      <main className="max-w-3xl mx-auto p-6">
-        <h1 className="text-2xl font-bold text-[#3b3a39] mb-2">Start a Training Call</h1>
-        <p className="text-sm text-slate-500 mb-6">
-          Choose a customer persona. The AI will play this customer on an inbound call.
-        </p>
 
-        {loading && <p className="text-sm text-slate-500">Loading personas...</p>}
-        {error && <p className="text-sm text-red-600 mb-4">{error}</p>}
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-          {personas.map((p) => (
-            <button
-              key={p.id}
-              onClick={() => pickPersona(p)}
-              className={`text-left bg-white rounded-lg shadow p-5 border-2 transition ${
-                selectedPersona?.id === p.id
-                  ? "border-[#002f6b] bg-blue-50"
-                  : "border-transparent hover:border-[#5c7bb1]"
-              }`}
-            >
-              <h2 className="font-semibold text-[#3b3a39] mb-1">{p.name}</h2>
-              <p className="text-sm text-slate-500">{p.description}</p>
-            </button>
-          ))}
-        </div>
-
-        {!loading && personas.length === 0 && !error && (
-          <p className="text-sm text-slate-500 mb-6">
-            No personas found. Check that the seed data has been loaded.
+      <main className="max-w-4xl mx-auto p-6">
+        <section className="bg-white rounded-lg shadow p-6 mb-6 border-t-4 border-[#002f6b]">
+          <p className="text-xs uppercase tracking-wide text-slate-400 mb-1">
+            Advisor Training
           </p>
-        )}
 
-        {selectedPersona && (
-          <section className="bg-white rounded-lg shadow p-5 mb-6">
-            <h2 className="font-semibold text-[#3b3a39] mb-3">Choose a Scenario</h2>
-            {scenarios.length === 0 && (
-              <p className="text-sm text-slate-500">
-                No scenarios found for this persona. The personas route may need to include
-                scenarios.
+          <h1 className="text-2xl font-bold text-[#3b3a39] mb-2">
+            Start a Random Training Call
+          </h1>
+
+          <p className="text-sm text-slate-500 mb-5">
+            The app will randomly choose a customer persona and repair scenario.
+            The advisor will not know which customer type they are getting until
+            the call begins.
+          </p>
+
+          {loading && <p className="text-sm text-slate-500">Loading training scenarios...</p>}
+          {error && <p className="text-sm text-red-600 mb-4">{error}</p>}
+
+          {!loading && trainingOptions.length === 0 && !error && (
+            <p className="text-sm text-slate-500 mb-4">
+              No active training scenarios are available. Check that the seed data
+              has been loaded.
+            </p>
+          )}
+
+          <button
+            onClick={startRandomCall}
+            disabled={loading || trainingOptions.length === 0 || starting}
+            className="bg-[#002f6b] hover:bg-[#003d8a] disabled:bg-slate-300 text-white font-medium px-6 py-2 rounded transition-colors"
+          >
+            {starting ? "Starting..." : "Begin Random Call"}
+          </button>
+        </section>
+
+        {canUseManualControls && (
+          <section className="bg-white rounded-lg shadow p-6">
+            <div className="mb-6">
+              <p className="text-xs uppercase tracking-wide text-slate-400 mb-1">
+                Manager/Admin Testing
               </p>
-            )}
-            <div className="space-y-2">
-              {scenarios.map((s) => (
+
+              <h2 className="text-xl font-bold text-[#3b3a39] mb-2">
+                Manual Scenario Selection
+              </h2>
+
+              <p className="text-sm text-slate-500">
+                Managers and admins can manually choose personas and scenarios for
+                testing. Normal advisor training uses the random call flow above.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+              {personas.map((persona) => (
                 <button
-                  key={s.id}
-                  onClick={() => setSelectedScenario(s)}
-                  className={`w-full text-left px-4 py-3 rounded border transition ${
-                    selectedScenario?.id === s.id
+                  key={persona.id}
+                  onClick={() => pickPersona(persona)}
+                  className={`text-left bg-white rounded-lg shadow-sm p-5 border-2 transition ${
+                    selectedPersona?.id === persona.id
                       ? "border-[#002f6b] bg-blue-50"
                       : "border-slate-200 hover:border-[#5c7bb1]"
                   }`}
                 >
-                  <p className="text-sm font-medium text-[#3b3a39]">{s.title}</p>
-                  <p className="text-xs text-slate-500">
-                    {[s.vehicle, s.concern, s.difficulty].filter(Boolean).join(" | ")}
-                  </p>
+                  <h3 className="font-semibold text-[#3b3a39] mb-1">
+                    {persona.name}
+                  </h3>
+                  <p className="text-sm text-slate-500">{persona.description}</p>
                 </button>
               ))}
             </div>
+
+            {selectedPersona && (
+              <section className="border border-slate-200 rounded-lg p-5 mb-6">
+                <h3 className="font-semibold text-[#3b3a39] mb-3">
+                  Choose a Scenario
+                </h3>
+
+                {scenarios.length === 0 && (
+                  <p className="text-sm text-slate-500">
+                    No scenarios found for this persona. The personas route may
+                    need to include scenarios.
+                  </p>
+                )}
+
+                <div className="space-y-2">
+                  {scenarios.map((scenario) => (
+                    <button
+                      key={scenario.id}
+                      onClick={() => setSelectedScenario(scenario)}
+                      className={`w-full text-left px-4 py-3 rounded border transition ${
+                        selectedScenario?.id === scenario.id
+                          ? "border-[#002f6b] bg-blue-50"
+                          : "border-slate-200 hover:border-[#5c7bb1]"
+                      }`}
+                    >
+                      <p className="text-sm font-medium text-[#3b3a39]">
+                        {scenario.title}
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        {[scenario.vehicle, scenario.concern, scenario.difficulty]
+                          .filter(Boolean)
+                          .join(" | ")}
+                      </p>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            <button
+              onClick={startSelectedCall}
+              disabled={!selectedPersona || !selectedScenario || starting}
+              className="bg-[#002f6b] hover:bg-[#003d8a] disabled:bg-slate-300 text-white font-medium px-6 py-2 rounded transition-colors"
+            >
+              {starting ? "Starting..." : "Begin Selected Call"}
+            </button>
           </section>
         )}
-
-        <button
-          onClick={startCall}
-          disabled={!selectedPersona || !selectedScenario || starting}
-          className="bg-[#002f6b] hover:bg-[#003d8a] disabled:bg-slate-300 text-white font-medium px-6 py-2 rounded transition-colors"
-        >
-          {starting ? "Starting..." : "Begin Call"}
-        </button>
       </main>
     </div>
   );
