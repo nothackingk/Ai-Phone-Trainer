@@ -6,6 +6,7 @@ export interface User {
     name: string;
     email: string;
     role: "ADVISOR" | "MANAGER" | "ADMIN";
+    weeklyCallGoal: number;
   }
   
   export interface Scenario {
@@ -113,6 +114,13 @@ export interface User {
   
   export function getUsers() {
     return request<User[]>("/api/users");
+  }
+
+  export function updateWeeklyCallGoal(userId: string, weeklyCallGoal: number) {
+    return request<User>(`/api/admin/users/${userId}/weekly-goal`, {
+      method: "PATCH",
+      body: JSON.stringify({ weeklyCallGoal }),
+    });
   }
   
   export function getPersonas() {
