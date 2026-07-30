@@ -91,9 +91,21 @@ export default function NavBar() {
           History
         </Link>
         {(user?.role === "MANAGER" || user?.role === "ADMIN") && (
-          <Link href="/admin/results" className="text-sm hover:text-[#5c7bb1] transition-colors">
-            Admin Results
-          </Link>
+          <>
+            <Link
+              href="/admin/results"
+              className="text-sm hover:text-[#5c7bb1] transition-colors"
+            >
+              Admin Results
+            </Link>
+
+            <Link
+              href="/admin/roster"
+              className="text-sm hover:text-[#5c7bb1] transition-colors"
+            >
+              Roster
+            </Link>
+          </>
         )}
       </div>
 

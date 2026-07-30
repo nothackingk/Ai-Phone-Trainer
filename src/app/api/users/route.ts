@@ -1,9 +1,13 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
+    const { searchParams } = new URL(request.url);
+    const includeInactive = searchParams.get("includeInactive") === "true";
+
     const users = await prisma.user.findMany({
+      where: includeInactive ? undefined : { isActive: true },
       orderBy: {
         name: "asc",
       },
@@ -13,6 +17,7 @@ export async function GET() {
         email: true,
         role: true,
         weeklyCallGoal: true,
+        isActive: true,
       },
     });
 
