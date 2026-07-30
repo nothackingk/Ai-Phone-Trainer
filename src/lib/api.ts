@@ -2,12 +2,13 @@
 // shapes match the Prisma schema and API routes
 
 export interface User {
-    id: string;
-    name: string;
-    email: string;
-    role: "ADVISOR" | "MANAGER" | "ADMIN";
-    weeklyCallGoal: number;
-  }
+  id: string;
+  name: string;
+  email: string;
+  role: "ADVISOR" | "MANAGER" | "ADMIN";
+  weeklyCallGoal: number;
+  isActive: boolean;
+}
   
   export interface Scenario {
     id: string;
@@ -95,15 +96,28 @@ export interface User {
   }
   
   async function request<T>(url: string, options?: RequestInit): Promise<T> {
-    const res = await fetch(url, {
-      headers: { "Content-Type": "application/json" },
-      ...options,
-    });
-    if (!res.ok) {
-      throw new Error(`Request failed: ${res.status} ${url}`);
+  const res = await fetch(url, {
+    headers: { "Content-Type": "application/json" },
+    ...options,
+  });
+
+  if (!res.ok) {
+    let message = `Request failed: ${res.status} ${url}`;
+
+    try {
+      const body = (await res.json()) as { error?: string };
+      if (body.error) {
+        message = body.error;
+      }
+    } catch {
+      // Keep default message if response is not JSON.
     }
-    return (await res.json()) as T;
+
+    throw new Error(message);
   }
+
+  return (await res.json()) as T;
+}
 
   export function createAiReply(sessionId: string, advisorMessage: string) {
     return request<{ reply: string }>(`/api/sessions/${sessionId}/reply`, {
@@ -112,9 +126,38 @@ export interface User {
     });
   }
   
-  export function getUsers() {
-    return request<User[]>("/api/users");
-  }
+  export function getUsers(options?: { includeInactive?: boolean }) {
+  const query = options?.includeInactive ? "?includeInactive=true" : "";
+  return request<User[]>(`/api/users${query}`);
+}
+
+export function createUser(body: {
+  name: string;
+  email: string;
+  role: User["role"];
+  weeklyCallGoal: number;
+}) {
+  return request<User>("/api/admin/users", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function updateUser(
+  userId: string,
+  body: Partial<{
+    name: string;
+    email: string;
+    role: User["role"];
+    weeklyCallGoal: number;
+    isActive: boolean;
+  }>
+) {
+  return request<User>(`/api/admin/users/${userId}`, {
+    method: "PATCH",
+    body: JSON.stringify(body),
+  });
+}
 
   export function updateWeeklyCallGoal(userId: string, weeklyCallGoal: number) {
     return request<User>(`/api/admin/users/${userId}/weekly-goal`, {

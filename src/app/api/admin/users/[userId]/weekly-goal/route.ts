@@ -37,6 +37,7 @@ export async function PATCH(request: Request, context: RouteContext) {
         email: true,
         role: true,
         weeklyCallGoal: true,
+        isActive: true,
       },
     });
 
