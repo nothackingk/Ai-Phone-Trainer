@@ -293,7 +293,7 @@ export default function AdminResultsPage() {
       <main className="max-w-6xl mx-auto p-6">
         <div className="mb-6">
           <p className="text-xs uppercase tracking-wide text-slate-400 mb-1">Admin</p>
-          <h1 className="text-2xl font-bold text-[#3b3a39]">Training Results</h1>
+          <h1 className="text-2xl font-bold text-[var(--jb-charcoal)]">Training Results</h1>
           <p className="text-sm text-slate-500 mt-2">
             Manager view for reviewing advisor training sessions, scorecards, and
             action-plan feedback.
@@ -302,7 +302,7 @@ export default function AdminResultsPage() {
 
         {/* Time filter */}
         <div className="bg-white rounded-lg shadow p-4 mb-6">
-          <p className="text-sm font-semibold text-[#3b3a39] mb-3">Time Segment</p>
+          <p className="text-sm font-semibold text-[var(--jb-charcoal)] mb-3">Time Segment</p>
           <div className="flex flex-wrap gap-2">
             {timeFilters.map((filter) => (
               <button
@@ -311,7 +311,7 @@ export default function AdminResultsPage() {
                 onClick={() => setSelectedFilter(filter.value)}
                 className={
                   selectedFilter === filter.value
-                    ? "rounded-full bg-[#002f6b] px-4 py-2 text-sm font-medium text-white"
+                    ? "rounded-full bg-[var(--jb-navy)] px-4 py-2 text-sm font-medium text-white"
                     : "rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
                 }
               >
@@ -329,9 +329,9 @@ export default function AdminResultsPage() {
             { label: "Scored", value: stats.scored },
             { label: "Group Average", value: formatScorePercent(stats.averagePercent) },
           ].map((card) => (
-            <div key={card.label} className="bg-white rounded-lg shadow p-5 border-t-4 border-[#002f6b]">
+            <div key={card.label} className="bg-white rounded-lg shadow p-5 border-t-4 border-[var(--jb-navy)]">
               <p className="text-xs uppercase tracking-wide text-slate-400 mb-1">{card.label}</p>
-              <p className="text-2xl font-bold text-[#3b3a39]">{card.value}</p>
+              <p className="text-2xl font-bold text-[var(--jb-charcoal)]">{card.value}</p>
             </div>
           ))}
         </div>
@@ -339,7 +339,7 @@ export default function AdminResultsPage() {
         {/* Advisor summary table */}
         <section className="bg-white rounded-lg shadow overflow-hidden mb-6">
           <div className="px-5 py-4 border-b border-slate-200">
-            <h2 className="font-semibold text-[#3b3a39]">Advisor Summary</h2>
+            <h2 className="font-semibold text-[var(--jb-charcoal)]">Advisor Summary</h2>
             <p className="text-sm text-slate-500 mt-1">
               Advisor performance and weekly call assignments. Weekly progress always
               reflects the current week, regardless of the selected time segment.
@@ -385,7 +385,7 @@ export default function AdminResultsPage() {
                       <td className="px-4 py-4">
                         <Link
                           href={`/admin/advisors/${advisor.advisorId}`}
-                          className="text-sm font-medium text-[#002f6b] hover:underline"
+                          className="text-sm font-medium text-[var(--jb-navy)] hover:underline"
                         >
                           {advisor.advisorName}
                         </Link>
@@ -424,7 +424,7 @@ export default function AdminResultsPage() {
                           advisor.weeklyCallGoal
                         )}
                       </td>
-                      <td className="px-4 py-4 text-sm font-semibold text-[#3b3a39]">
+                      <td className="px-4 py-4 text-sm font-semibold text-[var(--jb-charcoal)]">
                         {advisor.weeklyCallGoal > 0 ? advisor.weeklyRemaining : "N/A"}
                       </td>
                       <td className="px-4 py-4 text-sm text-slate-700">
@@ -433,7 +433,7 @@ export default function AdminResultsPage() {
                       <td className="px-4 py-4 text-sm text-slate-700">
                         {advisor.scoredCalls}
                       </td>
-                      <td className="px-4 py-4 text-sm font-semibold text-[#3b3a39]">
+                      <td className="px-4 py-4 text-sm font-semibold text-[var(--jb-charcoal)]">
                         {formatScorePercent(advisor.averagePercent)}
                       </td>
                       <td className="px-4 py-4 text-sm text-slate-500">
@@ -455,7 +455,7 @@ export default function AdminResultsPage() {
         {!loading && filteredSessions.length > 0 && (
           <div className="bg-white rounded-lg shadow overflow-hidden">
             <div className="px-5 py-4 border-b border-slate-200">
-              <h2 className="font-semibold text-[#3b3a39]">Session Results</h2>
+              <h2 className="font-semibold text-[var(--jb-charcoal)]">Session Results</h2>
               <p className="text-sm text-slate-500 mt-1">
                 Individual training sessions for the selected time segment.
               </p>
@@ -476,7 +476,7 @@ export default function AdminResultsPage() {
                   {filteredSessions.map((session) => (
                     <tr key={session.id} className="hover:bg-slate-50">
                       <td className="px-4 py-4 align-top">
-                        <p className="text-sm font-medium text-[#3b3a39]">
+                        <p className="text-sm font-medium text-[var(--jb-charcoal)]">
                           {session.user?.name ?? "Unknown Advisor"}
                         </p>
                         <p className="text-xs text-slate-400">{session.user?.email}</p>
@@ -498,7 +498,7 @@ export default function AdminResultsPage() {
                           {session.status}
                         </span>
                       </td>
-                      <td className="px-4 py-4 align-top text-sm font-semibold text-[#3b3a39]">
+                      <td className="px-4 py-4 align-top text-sm font-semibold text-[var(--jb-charcoal)]">
                         {session.scorecardResult
                           ? `${session.scorecardResult.totalScore}/${session.scorecardResult.maxScore}`
                           : "Not scored"}
@@ -509,7 +509,7 @@ export default function AdminResultsPage() {
                       <td className="px-4 py-4 align-top">
                         <Link
                           href={`/results/${session.id}`}
-                          className="text-sm font-medium text-[#002f6b] hover:underline"
+                          className="text-sm font-medium text-[var(--jb-navy)] hover:underline"
                         >
                           View Results
                         </Link>

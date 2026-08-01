@@ -175,7 +175,7 @@ export default function AdminRosterPage() {
           <p className="text-xs uppercase tracking-wide text-slate-400 mb-1">
             Admin
           </p>
-          <h1 className="text-2xl font-bold text-[#3b3a39]">
+          <h1 className="text-2xl font-bold text-[var(--jb-charcoal)]">
             Roster Management
           </h1>
           <p className="text-sm text-slate-500 mt-2">
@@ -197,7 +197,7 @@ export default function AdminRosterPage() {
         )}
 
         <section className="bg-white rounded-lg shadow p-5 mb-6">
-          <h2 className="font-semibold text-[#3b3a39] mb-4">Add User</h2>
+          <h2 className="font-semibold text-[var(--jb-charcoal)] mb-4">Add User</h2>
 
           <form onSubmit={handleAddUser} className="grid gap-4 md:grid-cols-5">
             <div>
@@ -280,7 +280,7 @@ export default function AdminRosterPage() {
               <button
                 type="submit"
                 disabled={addingUser}
-                className="w-full rounded-md bg-[#002f6b] text-white px-4 py-2 text-sm font-semibold hover:bg-[#5c7bb1] disabled:opacity-60"
+                className="w-full rounded-md bg-[var(--jb-navy)] text-white px-4 py-2 text-sm font-semibold hover:bg-[var(--jb-blue)] disabled:opacity-60"
               >
                 {addingUser ? "Adding..." : "Add User"}
               </button>
@@ -290,7 +290,7 @@ export default function AdminRosterPage() {
 
         <section className="bg-white rounded-lg shadow overflow-hidden">
           <div className="px-5 py-4 border-b border-slate-200">
-            <h2 className="font-semibold text-[#3b3a39]">Current Roster</h2>
+            <h2 className="font-semibold text-[var(--jb-charcoal)]">Current Roster</h2>
             <p className="text-sm text-slate-500 mt-1">
               Deactivated users remain in historical reports but will not appear
               in the normal user picker.
@@ -399,7 +399,7 @@ export default function AdminRosterPage() {
                           <button
                             type="button"
                             onClick={() => handleActiveToggle(user)}
-                            className="text-sm font-medium text-[#002f6b] hover:underline"
+                            className="text-sm font-medium text-[var(--jb-navy)] hover:underline"
                           >
                             {user.isActive ? "Deactivate" : "Reactivate"}
                           </button>

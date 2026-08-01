@@ -3,9 +3,6 @@
 :root {
   --background: #f8f8f8;
   --foreground: #3b3a39;
-  --jb-navy: #002f6b;
-  --jb-blue: #5c7bb1;
-  --jb-charcoal: #3b3a39;
 }
 
 @theme inline {

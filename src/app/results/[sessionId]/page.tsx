@@ -81,26 +81,26 @@ export default function ResultsPage() {
     <div className="min-h-screen bg-slate-100">
       <NavBar />
       <main className="max-w-3xl mx-auto p-6">
-        <h1 className="text-2xl font-bold text-[#3b3a39] mb-6">Call Results</h1>
+        <h1 className="text-2xl font-bold text-[var(--jb-charcoal)] mb-6">Call Results</h1>
 
         {loading && <p className="text-sm text-slate-500">Scoring call...</p>}
 
         {!loading && pending && (
           <div className="bg-white rounded-lg shadow p-6 text-center">
-            <p className="text-[#3b3a39] font-medium mb-2">Scorecard not ready yet</p>
+            <p className="text-[var(--jb-charcoal)] font-medium mb-2">Scorecard not ready yet</p>
             <p className="text-sm text-slate-500 mb-4">
               This call has not been scored yet. Scoring runs after the call ends.
             </p>
             <div className="flex justify-center gap-3">
               <button
                 onClick={handleCheckAgain}
-                className="bg-[#002f6b] hover:bg-[#003d8a] text-white text-sm font-medium px-4 py-2 rounded transition-colors"
+                className="bg-[var(--jb-navy)] hover:opacity-90 text-white text-sm font-medium px-4 py-2 rounded transition-opacity"
               >
                 Check Again
               </button>
               <Link
                 href="/dashboard"
-                className="border border-slate-300 text-[#3b3a39] text-sm font-medium px-4 py-2 rounded hover:bg-slate-50"
+                className="border border-slate-300 text-[var(--jb-charcoal)] text-sm font-medium px-4 py-2 rounded hover:bg-slate-50"
               >
                 Back to Dashboard
               </Link>
@@ -111,7 +111,7 @@ export default function ResultsPage() {
         {!loading && scorecard && (
           <>
             {/* Total Score */}
-            <div className="bg-[#002f6b] rounded-lg shadow p-6 mb-6 text-center">
+            <div className="bg-[var(--jb-navy)] rounded-lg shadow p-6 mb-6 text-center">
               <p className="text-xs uppercase tracking-wide text-blue-200 mb-1">Total Score</p>
               <p className="text-4xl font-bold text-white">
                 {scorecard.totalScore}
@@ -121,13 +121,13 @@ export default function ResultsPage() {
 
             {scorecard.summary && (
               <section className="bg-white rounded-lg shadow p-6 mb-6">
-                <h2 className="font-semibold text-[#3b3a39] mb-2">Summary</h2>
+                <h2 className="font-semibold text-[var(--jb-charcoal)] mb-2">Summary</h2>
                 <p className="text-sm text-slate-600">{scorecard.summary}</p>
               </section>
             )}
 
             <section className="bg-white rounded-lg shadow p-6 mb-6">
-              <h2 className="font-semibold text-[#3b3a39] mb-4">Scores by Criterion</h2>
+              <h2 className="font-semibold text-[var(--jb-charcoal)] mb-4">Scores by Criterion</h2>
               <div className="space-y-4">
                 {(scorecard.criterionResults ?? []).map((cr) => {
                   const max = cr.criterion?.maxScore ?? 5;
@@ -136,7 +136,7 @@ export default function ResultsPage() {
                   return (
                     <div key={cr.id}>
                       <div className="flex justify-between text-sm mb-1">
-                        <span className="font-medium text-[#3b3a39]">
+                        <span className="font-medium text-[var(--jb-charcoal)]">
                           {cr.criterion?.name ?? cr.criterionId}
                         </span>
                         <span className="text-slate-500">
@@ -144,7 +144,7 @@ export default function ResultsPage() {
                         </span>
                       </div>
                       <div className="h-2 bg-slate-200 rounded mb-2">
-                        <div className="h-2 bg-[#5c7bb1] rounded" style={{ width: `${pct}%` }} />
+                        <div className="h-2 bg-[var(--jb-blue)] rounded" style={{ width: `${pct}%` }} />
                       </div>
                       {cr.feedback && <p className="text-sm text-slate-600 mb-1">{cr.feedback}</p>}
                       {cr.evidence && (
@@ -158,7 +158,7 @@ export default function ResultsPage() {
 
             {scorecard.actionPlan && (
               <section className="bg-white rounded-lg shadow p-6 mb-6">
-                <h2 className="font-semibold text-[#3b3a39] mb-3">Action Plan</h2>
+                <h2 className="font-semibold text-[var(--jb-charcoal)] mb-3">Action Plan</h2>
                 <p className="text-sm text-slate-600 whitespace-pre-line">{scorecard.actionPlan}</p>
               </section>
             )}
@@ -166,13 +166,13 @@ export default function ResultsPage() {
             <div className="flex gap-3">
               <Link
                 href="/train"
-                className="bg-[#002f6b] hover:bg-[#003d8a] text-white text-sm font-medium px-4 py-2 rounded transition-colors"
+                className="bg-[var(--jb-navy)] hover:opacity-90 text-white text-sm font-medium px-4 py-2 rounded transition-opacity"
               >
                 Train Again
               </Link>
               <Link
                 href="/dashboard"
-                className="border border-slate-300 text-[#3b3a39] text-sm font-medium px-4 py-2 rounded hover:bg-slate-50"
+                className="border border-slate-300 text-[var(--jb-charcoal)] text-sm font-medium px-4 py-2 rounded hover:bg-slate-50"
               >
                 Back to Dashboard
               </Link>
