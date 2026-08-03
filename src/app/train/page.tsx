@@ -122,12 +122,12 @@ export default function TrainPage() {
       <NavBar />
 
       <main className="max-w-4xl mx-auto p-6">
-        <section className="bg-white rounded-lg shadow p-6 mb-6 border-t-4 border-[#002f6b]">
+        <section className="bg-white rounded-lg shadow p-6 mb-6 border-t-4 border-[var(--jb-navy)]">
           <p className="text-xs uppercase tracking-wide text-slate-400 mb-1">
             Advisor Training
           </p>
 
-          <h1 className="text-2xl font-bold text-[#3b3a39] mb-2">
+          <h1 className="text-2xl font-bold text-[var(--jb-charcoal)] mb-2">
             Start a Random Training Call
           </h1>
 
@@ -150,7 +150,7 @@ export default function TrainPage() {
           <button
             onClick={startRandomCall}
             disabled={loading || trainingOptions.length === 0 || starting}
-            className="bg-[#002f6b] hover:bg-[#003d8a] disabled:bg-slate-300 text-white font-medium px-6 py-2 rounded transition-colors"
+            className="bg-[var(--jb-navy)] hover:opacity-90 disabled:bg-slate-300 text-white font-medium px-6 py-2 rounded transition-opacity"
           >
             {starting ? "Starting..." : "Begin Random Call"}
           </button>
@@ -163,7 +163,7 @@ export default function TrainPage() {
                 Manager/Admin Testing
               </p>
 
-              <h2 className="text-xl font-bold text-[#3b3a39] mb-2">
+              <h2 className="text-xl font-bold text-[var(--jb-charcoal)] mb-2">
                 Manual Scenario Selection
               </h2>
 
@@ -180,11 +180,11 @@ export default function TrainPage() {
                   onClick={() => pickPersona(persona)}
                   className={`text-left bg-white rounded-lg shadow-sm p-5 border-2 transition ${
                     selectedPersona?.id === persona.id
-                      ? "border-[#002f6b] bg-blue-50"
-                      : "border-slate-200 hover:border-[#5c7bb1]"
+                      ? "border-[var(--jb-navy)] bg-blue-50"
+                      : "border-slate-200 hover:border-[var(--jb-blue)]"
                   }`}
                 >
-                  <h3 className="font-semibold text-[#3b3a39] mb-1">
+                  <h3 className="font-semibold text-[var(--jb-charcoal)] mb-1">
                     {persona.name}
                   </h3>
                   <p className="text-sm text-slate-500">{persona.description}</p>
@@ -194,7 +194,7 @@ export default function TrainPage() {
 
             {selectedPersona && (
               <section className="border border-slate-200 rounded-lg p-5 mb-6">
-                <h3 className="font-semibold text-[#3b3a39] mb-3">
+                <h3 className="font-semibold text-[var(--jb-charcoal)] mb-3">
                   Choose a Scenario
                 </h3>
 
@@ -212,11 +212,11 @@ export default function TrainPage() {
                       onClick={() => setSelectedScenario(scenario)}
                       className={`w-full text-left px-4 py-3 rounded border transition ${
                         selectedScenario?.id === scenario.id
-                          ? "border-[#002f6b] bg-blue-50"
-                          : "border-slate-200 hover:border-[#5c7bb1]"
+                          ? "border-[var(--jb-navy)] bg-blue-50"
+                          : "border-slate-200 hover:border-[var(--jb-blue)]"
                       }`}
                     >
-                      <p className="text-sm font-medium text-[#3b3a39]">
+                      <p className="text-sm font-medium text-[var(--jb-charcoal)]">
                         {scenario.title}
                       </p>
                       <p className="text-xs text-slate-500">
@@ -233,7 +233,7 @@ export default function TrainPage() {
             <button
               onClick={startSelectedCall}
               disabled={!selectedPersona || !selectedScenario || starting}
-              className="bg-[#002f6b] hover:bg-[#003d8a] disabled:bg-slate-300 text-white font-medium px-6 py-2 rounded transition-colors"
+              className="bg-[var(--jb-navy)] hover:opacity-90 disabled:bg-slate-300 text-white font-medium px-6 py-2 rounded transition-opacity"
             >
               {starting ? "Starting..." : "Begin Selected Call"}
             </button>

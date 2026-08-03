@@ -260,7 +260,7 @@ export default function AdminAdvisorResultsPage() {
         <div className="mb-6">
           <Link
             href="/admin/results"
-            className="text-sm font-medium text-[#002f6b] hover:underline"
+            className="text-sm font-medium text-[var(--jb-navy)] hover:underline"
           >
             ← Back to Admin Results
           </Link>
@@ -269,7 +269,7 @@ export default function AdminAdvisorResultsPage() {
             Advisor Results
           </p>
 
-          <h1 className="text-2xl font-bold text-[#3b3a39]">
+          <h1 className="text-2xl font-bold text-[var(--jb-charcoal)]">
             {advisor?.name ?? "Advisor"}
           </h1>
 
@@ -291,9 +291,9 @@ export default function AdminAdvisorResultsPage() {
                 { label: "Scored", value: stats.scored },
                 { label: "Average Score", value: formatPercent(stats.averagePercent) },
               ].map((card) => (
-                <div key={card.label} className="bg-white rounded-lg shadow p-5 border-t-4 border-[#002f6b]">
+                <div key={card.label} className="bg-white rounded-lg shadow p-5 border-t-4 border-[var(--jb-navy)]">
                   <p className="text-xs uppercase tracking-wide text-slate-400 mb-1">{card.label}</p>
-                  <p className="text-2xl font-bold text-[#3b3a39]">{card.value}</p>
+                  <p className="text-2xl font-bold text-[var(--jb-charcoal)]">{card.value}</p>
                 </div>
               ))}
             </div>
@@ -301,7 +301,7 @@ export default function AdminAdvisorResultsPage() {
             {/* Criterion trends */}
             <section className="bg-white rounded-lg shadow overflow-hidden mb-6">
               <div className="px-5 py-4 border-b border-slate-200">
-                <h2 className="font-semibold text-[#3b3a39]">Scorecard Category Trends</h2>
+                <h2 className="font-semibold text-[var(--jb-charcoal)]">Scorecard Category Trends</h2>
                 <p className="text-sm text-slate-500 mt-1">
                   Lowest average categories appear first so managers can quickly
                   see where the advisor may need coaching.
@@ -327,10 +327,10 @@ export default function AdminAdvisorResultsPage() {
                     <tbody className="divide-y divide-slate-100">
                       {criterionSummaries.map((criterion) => (
                         <tr key={criterion.criterionId} className="hover:bg-slate-50">
-                          <td className="px-4 py-4 text-sm font-medium text-[#3b3a39]">
+                          <td className="px-4 py-4 text-sm font-medium text-[var(--jb-charcoal)]">
                             {criterion.name}
                           </td>
-                          <td className="px-4 py-4 text-sm font-semibold text-[#3b3a39]">
+                          <td className="px-4 py-4 text-sm font-semibold text-[var(--jb-charcoal)]">
                             {formatPercent(criterion.averagePercent)}
                           </td>
                           <td className="px-4 py-4 text-sm text-slate-700">
@@ -350,7 +350,7 @@ export default function AdminAdvisorResultsPage() {
             {/* Persona / situation performance */}
             <section className="bg-white rounded-lg shadow overflow-hidden mb-6">
               <div className="px-5 py-4 border-b border-slate-200">
-                <h2 className="font-semibold text-[#3b3a39]">
+                <h2 className="font-semibold text-[var(--jb-charcoal)]">
                   Persona / Situation Performance
                 </h2>
                 <p className="text-sm text-slate-500 mt-1">
@@ -389,7 +389,7 @@ export default function AdminAdvisorResultsPage() {
                       {situationSummaries.map((situation) => (
                         <tr key={situation.key} className="hover:bg-slate-50">
                           <td className="px-4 py-4 align-top">
-                            <p className="text-sm font-medium text-[#3b3a39]">
+                            <p className="text-sm font-medium text-[var(--jb-charcoal)]">
                               {situation.persona}
                             </p>
                             <p className="text-sm text-slate-600">
@@ -406,7 +406,7 @@ export default function AdminAdvisorResultsPage() {
                             {situation.calls}
                           </td>
 
-                          <td className="px-4 py-4 align-top text-sm font-semibold text-[#3b3a39]">
+                          <td className="px-4 py-4 align-top text-sm font-semibold text-[var(--jb-charcoal)]">
                             {formatPercent(situation.averagePercent)}
                           </td>
 
@@ -451,7 +451,7 @@ export default function AdminAdvisorResultsPage() {
             {/* Individual sessions */}
             <section className="bg-white rounded-lg shadow overflow-hidden">
               <div className="px-5 py-4 border-b border-slate-200">
-                <h2 className="font-semibold text-[#3b3a39]">Individual Sessions</h2>
+                <h2 className="font-semibold text-[var(--jb-charcoal)]">Individual Sessions</h2>
                 <p className="text-sm text-slate-500 mt-1">
                   Training sessions and scorecards for this advisor.
                 </p>
@@ -488,7 +488,7 @@ export default function AdminAdvisorResultsPage() {
                               <p className="text-xs text-slate-400">{session.scenario.vehicle}</p>
                             )}
                           </td>
-                          <td className="px-4 py-4 align-top text-sm font-semibold text-[#3b3a39]">
+                          <td className="px-4 py-4 align-top text-sm font-semibold text-[var(--jb-charcoal)]">
                             {session.scorecardResult
                               ? `${session.scorecardResult.totalScore}/${session.scorecardResult.maxScore}`
                               : "Not scored"}
@@ -499,7 +499,7 @@ export default function AdminAdvisorResultsPage() {
                           <td className="px-4 py-4 align-top">
                             <Link
                               href={`/results/${session.id}`}
-                              className="text-sm font-medium text-[#002f6b] hover:underline"
+                              className="text-sm font-medium text-[var(--jb-navy)] hover:underline"
                             >
                               View Results
                             </Link>
