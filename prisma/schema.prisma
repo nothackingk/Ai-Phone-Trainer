@@ -35,14 +35,14 @@ enum Speaker {
 }
 
 model User {
-  id        String   @id @default(cuid())
-  name      String
-  email     String   @unique
-  role      UserRole @default(ADVISOR)
+  id             String   @id @default(cuid())
+  name           String
+  email          String   @unique
+  role           UserRole @default(ADVISOR)
   weeklyCallGoal Int      @default(0)
   isActive       Boolean  @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
   trainingSessions TrainingSession[]
 }
@@ -183,4 +183,15 @@ model ScorecardCriterionResult {
   @@unique([resultId, criterionId])
   @@index([resultId])
   @@index([criterionId])
+}
+
+model AppBranding {
+  id             String   @id @default("default")
+  shopName       String   @default("JB Import Auto")
+  logoUrl        String   @default("/jb-logo.png")
+  primaryColor   String   @default("#002f6b")
+  secondaryColor String   @default("#5c7bb1")
+  accentColor    String   @default("#3b3a39")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 }

@@ -14,16 +14,18 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "JB Import Auto – AI Phone Trainer",
+  title: "JB Import Auto â€“ AI Phone Trainer",
   description: "AI-powered phone training for JB Import Auto service advisors",
 };
 
-export default function RootLayout({
+export const dynamic = "force-dynamic";
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const branding = readBranding();
+  const branding = await readBranding();
 
   return (
     <html
