@@ -9,27 +9,29 @@ export interface User {
   weeklyCallGoal: number;
   isActive: boolean;
 }
-  
-  export interface Scenario {
-    id: string;
-    title: string;
-    type: string;
-    personaId: string;
-    vehicle?: string | null;
-    concern?: string | null;
-    difficulty?: string | null;
-    isActive: boolean;
-  }
-  
-  export interface Persona {
-    id: string;
-    name: string;
-    description: string;
-    openingLine?: string;
-    primarySkills?: string | null;
-    isActive: boolean;
-    scenarios?: Scenario[];
-  }
+
+export interface Scenario {
+  id: string;
+  title: string;
+  type: string;
+  personaId: string;
+  vehicle?: string | null;
+  concern?: string | null;
+  difficulty?: string | null;
+  promptNotes?: string | null;
+  isActive: boolean;
+}
+
+export interface Persona {
+  id: string;
+  name: string;
+  description: string;
+  openingLine?: string;
+  behavioralRules?: string;
+  primarySkills?: string | null;
+  isActive: boolean;
+  scenarios?: Scenario[];
+}
   
   export interface ScorecardCriterion {
     id: string;
@@ -165,10 +167,74 @@ export function updateUser(
       body: JSON.stringify({ weeklyCallGoal }),
     });
   }
-  
-  export function getPersonas() {
-    return request<Persona[]>("/api/personas");
-  }
+
+export function getPersonas(options?: { includeInactive?: boolean }) {
+  const query = options?.includeInactive ? "?includeInactive=true" : "";
+  return request<Persona[]>(`/api/personas${query}`);
+}
+
+export function createPersona(body: {
+  name: string;
+  description: string;
+  openingLine: string;
+  behavioralRules: string;
+  primarySkills?: string;
+}) {
+  return request<Persona>("/api/admin/personas", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function updatePersona(
+    personaId: string,
+    body: Partial<{
+      name: string;
+      description: string;
+      openingLine: string;
+      behavioralRules: string;
+      primarySkills: string;
+      isActive: boolean;
+    }>
+) {
+  return request<Persona>(`/api/admin/personas/${personaId}`, {
+    method: "PATCH",
+    body: JSON.stringify(body),
+  });
+}
+
+export function createScenario(
+    personaId: string,
+    body: {
+      title: string;
+      vehicle?: string;
+      concern?: string;
+      difficulty?: string;
+      promptNotes?: string;
+    }
+) {
+  return request<Scenario>(`/api/admin/personas/${personaId}/scenarios`, {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function updateScenario(
+    scenarioId: string,
+    body: Partial<{
+      title: string;
+      vehicle: string;
+      concern: string;
+      difficulty: string;
+      promptNotes: string;
+      isActive: boolean;
+    }>
+) {
+  return request<Scenario>(`/api/admin/scenarios/${scenarioId}`, {
+    method: "PATCH",
+    body: JSON.stringify(body),
+  });
+}
   
   export function getScorecardTemplate() {
     return request<ScorecardTemplate>("/api/scorecard-template");

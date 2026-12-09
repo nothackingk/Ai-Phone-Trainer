@@ -118,6 +118,13 @@ export default function NavBar() {
             >
               Roster
             </Link>
+
+            <Link
+              href="/admin/personas"
+              className="text-sm hover:text-[var(--jb-blue)] transition-colors"
+            >
+              Personas &amp; Scenarios
+            </Link>
           </>
         )}
       </div>
